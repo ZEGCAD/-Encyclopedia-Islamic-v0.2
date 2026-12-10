@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</title>
+  <link rel="icon" type="image/png" href="icons/app-icon.png" />
+  <link rel="apple-touch-icon" href="icons/app-icon.png" />
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: rgba(11, 15, 23, 0.84);
+      --panel-2: rgba(18, 24, 36, 0.92);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --rose: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 14px 12px 60px;
+      position: relative;
+    }
+
+    #bgCanvas, #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bgCanvas { z-index: -2; }
+    #fxCanvas { z-index: 150; }
+
+    .mandala-glow {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      height: 680px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.18;
+      animation: spinSlow 90s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: translateX(-50%) rotate(0deg); }
+      to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    /* Welcome Pop Menu */
+    .welcome-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(14px);
+      z-index: 140;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .welcome-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(18, 25, 39, 0.98), rgba(7, 10, 16, 0.99));
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 28px;
+      padding: 26px 24px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95), 0 0 40px rgba(16, 185, 129, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      animation: welcomePopIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes welcomePopIn {
+      from { opacity: 0; transform: scale(0.9) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .welcome-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .welcome-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .welcome-icon-box img,
+    .welcome-icon-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .welcome-title {
+      font-size: 1.32rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, #6ee7b7, #fcd34d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .welcome-block {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .welcome-block-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .welcome-block.goal .welcome-block-title {
+      color: #fcd34d;
+    }
+
+    .welcome-block-text {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+
+    .source-choice-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .source-choice-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .source-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mode-option-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #e2e8f0;
+      cursor: pointer;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-option-btn:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .mode-option-btn.active {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(11, 15, 23, 0.95));
+      border-color: var(--emerald);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
+    }
+
+    .mode-option-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .mode-option-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .source-status-banner {
+      display: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .source-status-banner.show {
+      display: block;
+    }
+
+    .source-status-banner.error {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.6);
+      color: #fecdd3;
+    }
+
+    .source-status-banner.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .source-status-banner.info {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .welcome-creator {
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 14px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .welcome-creator-label {
+      color: #7dd3fc;
+      font-weight: 800;
+    }
+
+    .welcome-creator-email {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .welcome-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .btn-start-ar {
+      width: 100%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: 1px solid #34d399;
+      color: #021810;
+      font-weight: 900;
+      padding: 14px 24px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-start-ar:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(16, 185, 129, 0.5);
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .live-scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .score-box {
+      background: rgba(0, 0, 0, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .score-box-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .score-box-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .pct-bar-wrap {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .pct-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rose), var(--gold), var(--emerald));
+      transition: width 0.3s ease;
+    }
+
+    .ornate-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(11, 15, 23, 0.9), rgba(245, 158, 11, 0.1));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 22px;
+      padding: 12px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ornate-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ornate-arabesque {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .ornate-heading {
+      font-size: 1.15rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, #6ee7b7, #fcd34d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ornate-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .ornate-divider {
+      font-size: 0.85rem;
+      color: #fcd34d;
+      letter-spacing: 2px;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .arena-wrapper {
+      perspective: 1200px;
+    }
+
+    .arena-card {
+      background: linear-gradient(165deg, rgba(16, 22, 34, 0.94), rgba(7, 10, 16, 0.98));
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 28px;
+      padding: 22px 24px 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.18s ease-out, border-color 0.25s ease;
+    }
+
+    .arena-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .arena-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tag-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag-chip.emerald {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .tag-chip.gold {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .tag-chip.overtime {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--rose);
+      color: #fda4af;
+    }
+
+    .chip-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .chip-icon img,
+    .chip-icon svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .timer-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 58px;
+      height: 58px;
+    }
+
+    .timer-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 4;
+    }
+
+    .timer-fg {
+      fill: none;
+      stroke: var(--emerald);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 138;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.9s linear, stroke 0.3s;
+    }
+
+    .timer-text {
+      position: absolute;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .timer-text.red-overtime {
+      color: #ff4d6d;
+      text-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+    }
+
+    .question-box-text {
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.7;
+      color: #ffffff;
+      margin-bottom: 20px;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    .choice-tile {
+      width: 100%;
+      text-align: right;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 15px 18px;
+      color: #f1f5f9;
+      font-size: 1.01rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .choice-tile:hover:not(:disabled) {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.06));
+      border-color: rgba(16, 185, 129, 0.55);
+      transform: translateX(-4px);
+    }
+
+    .choice-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .choice-tile.correct {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.28), rgba(16, 185, 129, 0.08));
+      border-color: var(--emerald);
+      color: #a7f3d0;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.25);
+    }
+    .choice-tile.correct .choice-badge {
+      background: var(--emerald);
+      color: #021810;
+      border-color: var(--emerald);
+    }
+
+    .choice-tile.wrong {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.28), rgba(244, 63, 94, 0.08));
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+    .choice-tile.wrong .choice-badge {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--rose);
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: 1px solid #34d399;
+      color: #021810;
+      font-weight: 800;
+      padding: 11px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+      transition: 0.2s;
+    }
+    .btn-primary-glow:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.45);
+    }
+
+    .result-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      pointer-events: none;
+      transition: background 0.3s ease, backdrop-filter 0.3s ease;
+    }
+
+    .result-popup-backdrop.show {
+      display: flex;
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(12px);
+    }
+
+    .result-popup-backdrop.closing {
+      display: flex;
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
+    }
+
+    .result-popup-card {
+      width: 100%;
+      max-width: 920px;
+      min-height: 72vh;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(18, 25, 39, 0.98), rgba(8, 11, 18, 0.99));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transform: scale(0.16);
+      opacity: 0;
+      transform-origin: center center;
+    }
+
+    .result-popup-backdrop.show.mode-good .result-popup-card {
+      animation: popupGoodOpen 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .result-popup-backdrop.show.mode-bad .result-popup-card {
+      animation: popupBadOpen 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .result-popup-backdrop.closing.mode-good .result-popup-card {
+      animation: popupGoodClose 0.32s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    }
+
+    .result-popup-backdrop.closing.mode-bad .result-popup-card {
+      animation: popupBadClose 0.34s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    }
+
+    @keyframes popupGoodOpen {
+      0% { opacity: 0; transform: scale(0.16); border-radius: 999px; }
+      65% { opacity: 1; transform: scale(1.02); border-radius: 30px; }
+      100% { opacity: 1; transform: scale(1); border-radius: 28px; }
+    }
+
+    @keyframes popupBadOpen {
+      0% { opacity: 0; transform: scale(0.16) rotate(-2deg); border-radius: 999px; box-shadow: 0 0 0 rgba(244, 63, 94, 0); }
+      45% { opacity: 1; transform: scale(1.02) translateX(-10px); border-radius: 30px; box-shadow: 0 0 45px rgba(244, 63, 94, 0.45); }
+      62% { transform: scale(1) translateX(10px); }
+      78% { transform: scale(1) translateX(-6px); }
+      100% { opacity: 1; transform: scale(1) translateX(0); border-radius: 28px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92); }
+    }
+
+    @keyframes popupGoodClose {
+      0% { opacity: 1; transform: scale(1); border-radius: 28px; }
+      55% { opacity: 0.9; transform: scale(0.5); border-radius: 60px; }
+      100% { opacity: 0; transform: scale(0.06); border-radius: 999px; }
+    }
+
+    @keyframes popupBadClose {
+      0% { opacity: 1; transform: scale(1) translateX(0); border-radius: 28px; }
+      30% { opacity: 0.95; transform: scale(0.85) translateX(-8px); }
+      60% { opacity: 0.75; transform: scale(0.45) translateX(8px); border-radius: 70px; }
+      100% { opacity: 0; transform: scale(0.06) translateX(0); border-radius: 999px; }
+    }
+
+    .result-popup-card.good { border-color: rgba(16, 185, 129, 0.65); }
+    .result-popup-card.bad { border-color: rgba(244, 63, 94, 0.72); }
+
+    .popup-status-title { font-size: 1.4rem; font-weight: 900; }
+    .popup-status-title.good { color: #6ee7b7; }
+    .popup-status-title.bad { color: #fda4af; }
+
+    .popup-correct-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .popup-correct-label { font-size: 0.82rem; color: #6ee7b7; font-weight: 800; margin-bottom: 5px; }
+    .popup-correct-answer { font-size: 1.12rem; font-weight: 800; color: #ffffff; line-height: 1.65; }
+
+    .popup-info-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .popup-info-label { font-size: 0.82rem; color: #fcd34d; font-weight: 800; margin-bottom: 6px; }
+    .popup-info-text { font-size: 1rem; color: #e2e8f0; line-height: 1.75; }
+
+    .popup-ref-btn {
+      margin-top: 10px;
+      display: none;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .popup-ref-btn.show {
+      display: inline-block;
+    }
+
+    .ref-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 170;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .ref-modal-backdrop.open {
+      display: flex;
+    }
+
+    .ref-modal-card {
+      width: 100%;
+      max-width: 1040px;
+      height: 86vh;
+      background: linear-gradient(165deg, rgba(18, 25, 39, 0.99), rgba(7, 10, 16, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95);
+    }
+
+    .ref-modal-header {
+      padding: 13px 18px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ref-modal-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .ref-url-bar {
+      padding: 8px 18px;
+      background: rgba(2, 6, 23, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      color: #94a3b8;
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+    }
+
+    .ref-frame-wrap {
+      flex: 1;
+      position: relative;
+      background: #090d16;
+      overflow: hidden;
+    }
+
+    #refIframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #ffffff;
+    }
+
+    .ref-fallback {
+      display: none;
+      margin: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fef3c7;
+      line-height: 1.7;
+    }
+
+    .ref-fallback.show {
+      display: block;
+    }
+
+    .popup-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .summary-card {
+      display: none;
+      margin-top: 12px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(11, 15, 23, 0.96), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 24px;
+      padding: 22px;
+    }
+    .summary-card.show { display: block; animation: fadeUp 0.3s ease; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .summary-item {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tool-btn:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 8px;
+    }
+
+    .section-divider-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-dock {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .cat-card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .cat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .cat-card.active {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(11, 15, 23, 0.92));
+      border-color: var(--emerald);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.18);
+    }
+
+    .cat-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .cat-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .cat-icon img,
+    .cat-icon svg {
+      width: 19px;
+      height: 19px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .cat-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .cat-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .mini-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mini-bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--gold));
+      transition: width 0.3s ease;
+    }
+
+    .hud-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 14px 20px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: radial-gradient(circle at 30% 30%, rgba(16, 185, 129, 0.35), rgba(245, 158, 11, 0.15));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .logo-emblem img,
+    .logo-emblem svg,
+    .ornate-arabesque img,
+    .ornate-arabesque svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .logo-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff, #6ee7b7, #fcd34d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hud-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hud-metric {
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .hud-metric strong {
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .rank-badge {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      padding: 7px 14px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 640px) {
+      .question-box-text { font-size: 1.12rem; }
+      .arena-card { padding: 18px 15px; }
+      .ornate-divider { display: none; }
+      .result-popup-card { min-height: 82vh; padding: 20px 16px; }
+      .welcome-card { padding: 20px 16px; }
+      .source-choice-grid { grid-template-columns: 1fr; }
+      .ref-modal-card { height: 90vh; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+
+  <svg class="mandala-glow" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#10b981" stroke-width="0.6">
+      <circle cx="100" cy="100" r="88" />
+      <circle cx="100" cy="100" r="64" stroke="#f59e0b" />
+      <circle cx="100" cy="100" r="36" />
+      <rect x="42" y="42" width="116" height="116" rx="14" />
+      <rect x="42" y="42" width="116" height="116" rx="14" transform="rotate(45 100 100)" stroke="#f59e0b" />
+    </g>
+  </svg>
+
+  <!-- Welcome Pop Menu -->
+  <div class="welcome-backdrop show" id="welcomePopup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <div class="welcome-icon-box">
+          <img src="icons/app-icon.png" alt="مشكاة المعرفة" width="40" height="40" style="border-radius:10px;" onerror="applyFallbackIcon(this, 'app')" />
+        </div>
+        <div>
+          <div class="welcome-title" id="welcomeTitle">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
+          <div class="welcome-subtitle">تطبيق تفاعلي لاختبار وترسيخ المعارف الإسلامية عبر مستويات متدرجة</div>
+        </div>
+      </div>
+
+      <div class="welcome-block">
+        <div class="welcome-block-title">❖ ما هو هذا التطبيق؟</div>
+        <div class="welcome-block-text">
+          تطبيق معرفي وتفاعلي يضم أسئلة متنوعة وموثّقة في العقيدة والتوحيد، العبادات والفقه، القرآن وعلومه، السيرة النبوية ﷺ، والتاريخ الإسلامي، مع عرض الجواب الصحيح والمعلومة والمرجع بعد كل سؤال.
+        </div>
+      </div>
+
+      <div class="welcome-block goal">
+        <div class="welcome-block-title">✦ ما هو هدفه؟</div>
+        <div class="welcome-block-text">
+          تقييم مستواك المعرفي تدريجياً عبر أربعة مستويات متصاعدة (20 سؤالاً في الحصة)، وتنشيط الذاكرة وتقليل تكرار الأسئلة عبر الجلسات، وتقديم فائدة علمية دقيقة في كل محطة مع متابعة النقاط والسرعة والنسبة المئوية.
+        </div>
+      </div>
+
+      <div class="source-choice-box">
+        <div class="source-choice-label">اختر الكيستيونير الذي تريد تجربته (وضع أوفلاين):</div>
+        <div class="source-choice-grid">
+          <button type="button" class="mode-option-btn active" id="chooseQ1Btn">
+            <span class="mode-option-title">📁 كيستيونير 1 (questions.json)</span>
+            <span class="mode-option-sub">تحميل الأسئلة من ملف questions.json المحلي وإظهار إيرور إن لم يوجد</span>
+          </button>
+          <button type="button" class="mode-option-btn" id="chooseQ2Btn">
+            <span class="mode-option-title">📁 كيستيونير 2 (questions2.json)</span>
+            <span class="mode-option-sub">تحميل الأسئلة من ملف questions2.json المحلي وإظهار إيرور إن لم يوجد أو كان ناقصاً</span>
+          </button>
+        </div>
+
+        <div class="source-status-banner info show" id="welcomeSourceStatus">
+          جاري التحقق من ملف الكيستيونير المحلي...
+        </div>
+      </div>
+
+      <div class="welcome-creator">
+        <span class="welcome-creator-label">✦ إعداد وتطوير:</span>
+        <span class="welcome-creator-email">Abderrahimzeggar@outlook.com</span>
+      </div>
+
+      <div class="welcome-actions">
+        <button class="btn-start-ar" id="startAppBtn">ابدأ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-popup-backdrop" id="resultPopup">
+    <div class="result-popup-card" id="resultPopupCard">
+      <div class="popup-status-title" id="popupStatusTitle">النتيجة</div>
+
+      <div class="popup-correct-box">
+        <div class="popup-correct-label">الجواب الصحيح:</div>
+        <div class="popup-correct-answer" id="popupCorrectAnswer"></div>
+      </div>
+
+      <div class="popup-info-box">
+        <div class="popup-info-label">المعلومة والمرجع الشرعي:</div>
+        <div class="popup-info-text" id="popupNoteText"></div>
+        <button type="button" class="popup-ref-btn" id="openRefModalBtn">📖 فتح التفسير والمرجع هنا</button>
+      </div>
+
+      <div class="popup-actions">
+        <button class="tool-btn" id="popupFinishBtn">إنهاء الحصة</button>
+        <button class="btn-primary-glow" id="popupNextBtn">السؤال التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Large In-Page Pop Menu for Reference Link (No new tab/window) -->
+  <div class="ref-modal-backdrop" id="refModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="refModalTitle">
+    <div class="ref-modal-card">
+      <div class="ref-modal-header">
+        <h3 class="ref-modal-title" id="refModalTitle">التفسير والمرجع</h3>
+        <button type="button" class="btn-primary-glow" id="closeRefModalTopBtn">إغلاق</button>
+      </div>
+      <div class="ref-url-bar" id="refModalUrl"></div>
+      <div class="ref-frame-wrap">
+        <iframe id="refIframe" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+        <div class="ref-fallback" id="refFallback">
+          <strong>تعذر عرض الصفحة داخل الإطار</strong>
+          <div>قد يمنع الموقع العرض داخل إطار (Iframe) أو أن الاتصال غير متوفر في وضع أوفلاين. اضغط على «إغلاق» للرجوع مباشرة إلى الكيستيونير.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="arena-wrapper">
+      <main class="arena-card" id="arenaCard">
+        <div class="ornate-banner">
+          <div class="ornate-title-wrap">
+            <div class="ornate-arabesque" id="bannerIconSlot">
+              <img src="icons/app-icon.png" alt="مشكاة المعرفة" width="32" height="32" style="border-radius:8px;" data-icon-key="app" onerror="applyFallbackIcon(this, 'app')" />
+            </div>
+            <div>
+              <div class="ornate-heading">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
+              <div class="ornate-sub" id="bankSizeSub">في انتظار اختيار الكيستيونير والضغط على «ابدأ»</div>
+            </div>
+          </div>
+          <div class="ornate-divider">❖ ✦ ❖</div>
+        </div>
+
+        <section class="live-scoreboard">
+          <div class="score-box">
+            <span class="score-box-label">المستوى الحالي في الحصة</span>
+            <span class="score-box-val" id="stageVal">المستوى 1 / 4</span>
+          </div>
+          <div class="score-box">
+            <span class="score-box-label">النقاط (السكور)</span>
+            <span class="score-box-val" id="scoreVal">0</span>
+          </div>
+          <div class="score-box">
+            <span class="score-box-label">سؤال المستوى / أسئلة الحصة</span>
+            <span class="score-box-val" id="qCountVal">1 / 6 (0/20)</span>
+          </div>
+          <div class="score-box">
+            <span class="score-box-label">النسبة المئوية للحصة (%)</span>
+            <span class="score-box-val" id="pctVal">0%</span>
+            <div class="pct-bar-wrap"><div class="pct-bar-fill" id="pctBar"></div></div>
+          </div>
+        </section>
+
+        <div class="arena-header" id="activeQuestionHeader">
+          <div class="arena-tags">
+            <span class="tag-chip emerald" id="catBadge">
+              <span class="chip-icon" id="catBadgeIconWrap">
+                <img id="catBadgeIcon" src="icons/aqeedah.png" alt="" data-icon-key="aqeedah" onerror="applyFallbackIcon(this, 'aqeedah')" />
+              </span>
+              <span id="catBadgeText">العقيدة والتوحيد</span>
+            </span>
+            <span class="tag-chip gold" id="stageDescBadge">المستوى 1 • أسئلة سهلة وواضحة للجميع</span>
+            <span class="tag-chip" id="overtimeBadge" style="display:none;">العداد الأحمر: 30ث</span>
+          </div>
+
+          <div class="timer-ring-wrap" id="timerRingWrap" title="انقر لإيقاف/تشغيل المؤقت">
+            <svg viewBox="0 0 58 58">
+              <circle class="timer-bg" cx="29" cy="29" r="22"></circle>
+              <circle class="timer-fg" id="timerCircle" cx="29" cy="29" r="22"></circle>
+            </svg>
+            <span class="timer-text" id="timerText">30</span>
+          </div>
+        </div>
+
+        <div id="questionArea">
+          <div class="question-box-text" id="questionText">في انتظار بدء الحصة...</div>
+          <div class="choices-grid" id="optionsContainer"></div>
+
+          <div class="nav-footer">
+            <button class="tool-btn" id="finishEarlyBtn">إنهاء الحصة وعرض التقييم</button>
+            <span style="font-size:0.82rem; color:var(--muted);" id="sourceStatusLabel">مصدر الأسئلة: غير محمّل بعد</span>
+          </div>
+        </div>
+
+        <section class="summary-card" id="summaryCard">
+          <h2 style="font-size:1.3rem; font-weight:900; color:#fcd34d;">🎓 نهاية الحصة — حصيلتك المعرفية</h2>
+          <p style="color:#e2e8f0; margin-top:6px; line-height:1.7;" id="summaryNarrative"></p>
+
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="score-box-label">النسبة المئوية النهائية</div>
+              <div class="score-box-val" id="finalPctVal">0%</div>
+            </div>
+            <div class="summary-item">
+              <div class="score-box-label">المستوى المعرفي الذي وصلت إليه</div>
+              <div class="score-box-val" id="finalKnowledgeLevel">المستوى 1 • تأسيسي</div>
+            </div>
+            <div class="summary-item">
+              <div class="score-box-label">مجموع النقاط (السكور)</div>
+              <div class="score-box-val" id="finalScoreVal">0</div>
+            </div>
+            <div class="summary-item">
+              <div class="score-box-label">الأسئلة المجاب عليها</div>
+              <div class="score-box-val" id="finalAnsweredVal">0 / 20</div>
+            </div>
+          </div>
+
+          <button class="btn-primary-glow" id="restartSessionBtn">بدء حصة جديدة من المستوى 1 ↻</button>
+        </section>
+      </main>
+    </div>
+
+    <section class="settings-section">
+      <div class="section-divider-label">⚙️ الإعدادات والمحاور والرتب</div>
+
+      <div class="toolbar">
+        <div class="action-tools">
+          <button class="tool-btn" id="changeSourceMenuBtn">📁 اختيار الكيستيونير</button>
+          <button class="tool-btn" id="timerToggleBtn">⏱️ المؤقت: 30ث</button>
+          <button class="tool-btn" id="soundToggleBtn">🔊 الصوت: مفعل</button>
+          <button class="tool-btn" id="resetBtn">↺ حصة جديدة</button>
+        </div>
+      </div>
+
+      <section class="cat-dock" id="catDock"></section>
+
+      <footer class="hud-header">
+        <div class="logo-wrap">
+          <div class="logo-emblem" id="footerIconSlot">
+            <img src="icons/app-icon.png" alt="أيقونة البرنامج" width="36" height="36" style="border-radius:10px;" data-icon-key="app" onerror="applyFallbackIcon(this, 'app')" />
+          </div>
+          <div>
+            <div class="logo-title">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
+            <div class="logo-sub">وضع أوفلاين (questions.json / questions2.json) مع رسائل إيرور صريحة</div>
+          </div>
+        </div>
+
+        <div class="hud-pills">
+          <div class="hud-metric"><span>السلسلة:</span> <strong id="streakVal">0 🔥</strong></div>
+          <div class="rank-badge" id="rankBadge">✦ المستوى 1 • 0%</div>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    const INLINE_SVG_ICONS = {
+      app: `<svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.8 8.8L22 9.6L16.5 14.3L18.2 21.5L12 17.7L5.8 21.5L7.5 14.3L2 9.6L9.2 8.8L12 2Z"/><circle cx="12" cy="12" r="2.5" stroke="#f59e0b"/></svg>`,
+      aqeedah: `<svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 12 12 22 3 12"/><circle cx="12" cy="12" r="3" stroke="#fcd34d"/></svg>`,
+      fiqh: `<svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="16" y2="8" stroke="#fcd34d"/></svg>`,
+      quran: `<svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s3-2 10-2 10 2 10 2v12s-3-2-10-2-10 2-10 2V6z"/><path d="M12 4v12" stroke="#fcd34d"/></svg>`,
+      seerah: `<svg viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>`,
+      history: `<svg viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18"/><path d="M5 10v8"/><path d="M10 10v8"/><path d="M14 10v8"/><path d="M19 10v8"/><path d="M2 18h20"/><path d="M12 3L2 10h20L12 3z" stroke="#fcd34d"/></svg>`
+    };
+
+    function applyFallbackIcon(imgEl, iconKey = "app") {
+      if (!imgEl || !imgEl.parentNode) return;
+      const svgHtml = INLINE_SVG_ICONS[iconKey] || INLINE_SVG_ICONS.app;
+      const wrapper = document.createElement("span");
+      wrapper.innerHTML = svgHtml;
+      const svgEl = wrapper.firstElementChild;
+      if (svgEl) {
+        svgEl.style.width = imgEl.getAttribute("width") ? `${imgEl.getAttribute("width")}px` : "100%";
+        svgEl.style.height = imgEl.getAttribute("height") ? `${imgEl.getAttribute("height")}px` : "100%";
+        imgEl.replaceWith(svgEl);
+      }
+    }
+
+    const TIER_CONFIG = [
+      { tier: 1, count: 6, label: "المستوى 1", badge: "المستوى 1 • أسئلة سهلة وواضحة للجميع" },
+      { tier: 2, count: 5, label: "المستوى 2", badge: "المستوى 2 • عدد أقل وأكثر تركيزاً" },
+      { tier: 3, count: 5, label: "المستوى 3", badge: "المستوى 3 • أسئلة أدق وأعمق" },
+      { tier: 4, count: 4, label: "المستوى 4", badge: "المستوى 4 • القمة: أدق ضبط وإتقان" }
+    ];
+
+    const TARGET_SESSION_TOTAL = TIER_CONFIG.reduce((sum, c) => sum + c.count, 0);
+
+    const CATEGORIES_META = [
+      { key: "الكل", label: "جميع المحاور", iconSrc: "icons/app-icon.png", iconKey: "app" },
+      { key: "العقيدة والتوحيد", label: "العقيدة والتوحيد", iconSrc: "icons/aqeedah.png", iconKey: "aqeedah" },
+      { key: "العبادات والفقه", label: "العبادات والفقه", iconSrc: "icons/fiqh.png", iconKey: "fiqh" },
+      { key: "القرآن وعلومه", label: "القرآن وعلومه", iconSrc: "icons/quran.png", iconKey: "quran" },
+      { key: "السيرة النبوية", label: "السيرة النبوية ﷺ", iconSrc: "icons/seerah.png", iconKey: "seerah" },
+      { key: "التاريخ الإسلامي", label: "التاريخ الإسلامي", iconSrc: "icons/history.png", iconKey: "history" }
+    ];
+
+    function normalizeCategoryName(rawCat) {
+      if (!rawCat || typeof rawCat !== "string") return "العقيدة والتوحيد";
+      const cleaned = rawCat
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[ ﷺ•\-–—|:/]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+
+      if (cleaned.includes("عقيد") || cleaned.includes("توحيد") || cleaned.includes("ايمان")) {
+        return "العقيدة والتوحيد";
+      }
+      if (cleaned.includes("عباد") || cleaned.includes("فق") || cleaned.includes("صلاه") || cleaned.includes("زكاه") || cleaned.includes("صيام") || cleaned.includes("حج")) {
+        return "العبادات والفقه";
+      }
+      if (cleaned.includes("قران") || cleaned.includes("تفسير") || cleaned.includes("تجويد") || cleaned.includes("علوم")) {
+        return "القرآن وعلومه";
+      }
+      if (cleaned.includes("سير") || cleaned.includes("نبو") || cleaned.includes("صحابه") || cleaned.includes("رسول")) {
+        return "السيرة النبوية";
+      }
+      if (cleaned.includes("تاريخ") || cleaned.includes("خلاف") || cleaned.includes("غزو") || cleaned.includes("حضار")) {
+        return "التاريخ الإسلامي";
+      }
+
+      return rawCat.trim();
+    }
+
+    const QUESTIONNAIRE_KEY = "mishkat_selected_questionnaire_v1";
+
+    let QUESTIONS_BANK = [];
+    let selectedQuestionnaire = localStorage.getItem(QUESTIONNAIRE_KEY) === "q2" ? "q2" : "q1";
+    let sourceReady = false;
+    let sourceErrorMessage = "";
+    let sourceLabelText = "مصدر الأسئلة: غير محمّل بعد";
+
+    const SEEN_MAP_KEY = "mishkat_seen_map_v2";
+    const LEGACY_SEEN_KEY = "mishkat_seen_json_v1";
+    const GREEN_TIME = 30;
+    const RED_TIME = 30;
+    let timerPhase = "green";
+    let timeLeft = GREEN_TIME;
+    let redElapsedSec = 0;
+    let timerInterval = null;
+    let seenMap = {};
+    let isAdvancingQuestion = false;
+    let lastAnswerWasCorrect = true;
+    let welcomeOpen = true;
+
+    function cleanLink(raw) {
+      if (!raw || typeof raw !== "string") return "";
+      return raw.trim().replace(/^https:\s*\/\//i, "https://").replace(/^http:\s*\/\//i, "http://");
+    }
+
+    function setWelcomeStatus(message, kind = "info") {
+      const box = document.getElementById("welcomeSourceStatus");
+      box.className = `source-status-banner show ${kind}`;
+      box.textContent = message;
+    }
+
+    function syncQuestionnaireButtons() {
+      const q1Btn = document.getElementById("chooseQ1Btn");
+      const q2Btn = document.getElementById("chooseQ2Btn");
+      q1Btn.classList.toggle("active", selectedQuestionnaire === "q1");
+      q2Btn.classList.toggle("active", selectedQuestionnaire === "q2");
+    }
+
+    function loadSeenHistory() {
+      try {
+        const raw = localStorage.getItem(SEEN_MAP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            seenMap = parsed;
+            return;
+          }
+        }
+        const legacyRaw = localStorage.getItem(LEGACY_SEEN_KEY);
+        if (legacyRaw) {
+          const arr = JSON.parse(legacyRaw);
+          if (Array.isArray(arr)) {
+            const baseTime = Date.now() - arr.length * 1000;
+            arr.forEach((id, i) => {
+              seenMap[id] = baseTime + i * 1000;
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function markQuestionAsSeen(qId) {
+      if (!qId) return;
+      seenMap[qId] = Date.now();
+      const entries = Object.entries(seenMap).sort((a, b) => b[1] - a[1]).slice(0, 2000);
+      seenMap = Object.fromEntries(entries);
+      try {
+        localStorage.setItem(SEEN_MAP_KEY, JSON.stringify(seenMap));
+      } catch (e) {}
+    }
+
+    let session = {
+      category: "الكل",
+      score: 0,
+      streak: 0,
+      soundOn: true,
+      timerOn: true,
+      tierIndex: 0,
+      qInTierIndex: 0,
+      queues: [[], [], [], []],
+      totalQuestionsInSession: TARGET_SESSION_TOTAL,
+      answeredRecords: [],
+      currentQuestion: null,
+      answeredCurrent: false,
+      finished: false
+    };
+
+    let audioCtx = null;
+    function unlockAudio() {
+      if (!session.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+    document.addEventListener("pointerdown", unlockAudio, { once: false });
+
+    function playTone(type, remainingSec = 5) {
+      if (!session.soundOn) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "greenWarning") {
+          // Gentle rising cue during the final 5s of the green timer before switching to red countdown
+          const step = Math.max(0, Math.min(4, 5 - remainingSec));
+          const baseFreq = 520 + step * 55;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, now + 0.11);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.065, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === "redStart") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(349.23, now + 0.09);
+          osc.frequency.setValueAtTime(349.23, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        } else if (type === "redTick") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = "square";
+          osc.frequency.setValueAtTime(310, now);
+          gain.gain.setValueAtTime(0.02, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } else if (type === "good") {
+          const notes = [
+            { freq: 392.00, start: 0.00, dur: 0.09, type: "triangle", vol: 0.11 },
+            { freq: 523.25, start: 0.09, dur: 0.09, type: "triangle", vol: 0.12 },
+            { freq: 783.99, start: 0.18, dur: 0.26, type: "sine",     vol: 0.14 }
+          ];
+          notes.forEach(n => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = n.type;
+            osc.frequency.setValueAtTime(n.freq, now + n.start);
+            osc.frequency.exponentialRampToValueAtTime(n.freq * 1.04, now + n.start + n.dur);
+            gain.gain.setValueAtTime(0.001, now + n.start);
+            gain.gain.linearRampToValueAtTime(n.vol, now + n.start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+            osc.start(now + n.start);
+            osc.stop(now + n.start + n.dur + 0.01);
+          });
+        } else if (type === "bad") {
+          const osc1 = audioCtx.createOscillator();
+          const gain1 = audioCtx.createGain();
+          osc1.connect(gain1);
+          gain1.connect(audioCtx.destination);
+          osc1.type = "triangle";
+          osc1.frequency.setValueAtTime(240, now);
+          osc1.frequency.linearRampToValueAtTime(195, now + 0.13);
+          gain1.gain.setValueAtTime(0.001, now);
+          gain1.gain.linearRampToValueAtTime(0.11, now + 0.015);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc1.start(now);
+          osc1.stop(now + 0.15);
+
+          const osc2 = audioCtx.createOscillator();
+          const gain2 = audioCtx.createGain();
+          osc2.connect(gain2);
+          gain2.connect(audioCtx.destination);
+          osc2.type = "sawtooth";
+          osc2.frequency.setValueAtTime(330, now + 0.15);
+          osc2.frequency.linearRampToValueAtTime(275, now + 0.62);
+          gain2.gain.setValueAtTime(0.001, now + 0.15);
+          gain2.gain.linearRampToValueAtTime(0.085, now + 0.18);
+          gain2.gain.setValueAtTime(0.08, now + 0.50);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc2.start(now + 0.15);
+          osc2.stop(now + 0.66);
+        }
+      } catch (e) {}
+    }
+
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+
+    let stars = [];
+    let particles = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = fxCanvas.width = window.innerWidth;
+      bgCanvas.height = fxCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        a: Math.random(),
+        da: (Math.random() - 0.5) * 0.015,
+        vy: -Math.random() * 0.25 - 0.05
+      }));
+    }
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+
+    function spawnCelebration(color = "#10b981") {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.45;
+      for (let i = 0; i < 45; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          life: 1,
+          color: i % 2 === 0 ? color : "#f59e0b",
+          size: Math.random() * 4 + 2
+        });
+      }
+    }
+
+    function spawnImplosionBurst(isGood = true) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const count = isGood ? 95 : 85;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = Math.random() * 12 + 4;
+        const color = isGood
+          ? (i % 3 === 0 ? "#fcd34d" : (i % 3 === 1 ? "#10b981" : "#38bdf8"))
+          : (i % 3 === 0 ? "#f43f5e" : (i % 3 === 1 ? "#fb923c" : "#fda4af"));
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.08,
+          color,
+          size: Math.random() * 4.5 + 2
+        });
+      }
+    }
+
+    function animateCanvases() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      stars.forEach(s => {
+        s.y += s.vy;
+        s.a += s.da;
+        if (s.y < 0) s.y = bgCanvas.height;
+        if (s.a < 0.1 || s.a > 0.9) s.da *= -1;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.08, s.a)})`;
+        bgCtx.fill();
+      });
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= 0.022;
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      });
+      fxCtx.globalAlpha = 1;
+
+      requestAnimationFrame(animateCanvases);
+    }
+    animateCanvases();
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function mapLevelKeyToTier(levelKey, index) {
+      const str = String(levelKey || "").toLowerCase();
+      if (str.includes("1") || str.includes("easy")) return 1;
+      if (str.includes("2") || str.includes("med")) return 2;
+      if (str.includes("3") || str.includes("hard")) return 3;
+      if (str.includes("4")) return 4;
+      return (index % 4) + 1;
+    }
+
+    function normalizeQuestionItem(item, index, meta = {}) {
+      if (!item || typeof item !== "object") return null;
+
+      const rawQ = item.q ?? item.question ?? item.prompt ?? item.title;
+      if (typeof rawQ !== "string" || !rawQ.trim()) return null;
+
+      let options = [];
+      let answerIndex = 0;
+
+      if (Array.isArray(item.answers) && item.answers.length >= 2) {
+        options = item.answers.map(a => typeof a === "string" ? a : String(a.answer ?? a.text ?? ""));
+        const foundIdx = item.answers.findIndex(a =>
+          typeof a === "object" && a !== null && (a.t === 1 || a.t === true || a.correct === true)
+        );
+        answerIndex = foundIdx >= 0 ? foundIdx : 0;
+      } else {
+        const rawOpts = Array.isArray(item.options)
+          ? item.options
+          : (Array.isArray(item.choices) ? item.choices : null);
+        if (!rawOpts || rawOpts.length < 2) return null;
+        options = rawOpts.map(opt => String(opt));
+
+        if (typeof item.answerIndex === "number" && Number.isInteger(item.answerIndex) && item.answerIndex >= 0 && item.answerIndex < options.length) {
+          answerIndex = item.answerIndex;
+        } else if (typeof item.answer === "number" && Number.isInteger(item.answer) && item.answer >= 0 && item.answer < options.length) {
+          answerIndex = item.answer;
+        } else if (typeof item.correctAnswer === "string") {
+          const foundIdx = options.findIndex(o => o.trim() === item.correctAnswer.trim());
+          if (foundIdx >= 0) answerIndex = foundIdx;
+        }
+      }
+
+      const rawTier = Number(item.tier ?? item.level ?? 0);
+      const tier = [1, 2, 3, 4].includes(rawTier)
+        ? rawTier
+        : (meta.levelKey ? mapLevelKeyToTier(meta.levelKey, index) : ((index % 4) + 1));
+
+      const rawCategory = typeof item.category === "string" && item.category.trim()
+        ? item.category.trim()
+        : (meta.topicName || "العقيدة والتوحيد");
+      const category = normalizeCategoryName(rawCategory);
+
+      const link = cleanLink(item.link || item.url || item.referenceLink || "");
+      const noteRaw = item.note ?? item.explanation ?? item.reference ?? item.source;
+      const note = typeof noteRaw === "string" && noteRaw.trim()
+        ? noteRaw.trim()
+        : (link ? `المرجع: ${link}` : "المرجع: المصادر الإسلامية المعتمدة.");
+
+      return {
+        id: item.id ? String(item.id) : `q_${String(index + 1).padStart(4, "0")}`,
+        tier,
+        category,
+        q: rawQ.trim(),
+        options,
+        answerIndex,
+        note,
+        link
+      };
+    }
+
+    function extractQuestionsArray(rawData) {
+      const normalized = [];
+
+      if (rawData && typeof rawData === "object" && Array.isArray(rawData.mainCategories)) {
+        rawData.mainCategories.forEach((cat, cIdx) => {
+          const topics = Array.isArray(cat.topics) ? cat.topics : [];
+          topics.forEach((topic, tIdx) => {
+            const topicName = topic.name || topic.title || cat.name || "العقيدة والتوحيد";
+            const levelsData = topic.levelsData || topic.levels || {};
+            if (levelsData && typeof levelsData === "object") {
+              Object.entries(levelsData).forEach(([levelKey, qList], lIdx) => {
+                if (Array.isArray(qList)) {
+                  qList.forEach((qObj, qIdx) => {
+                    const item = normalizeQuestionItem(qObj, normalized.length + qIdx + lIdx + tIdx + cIdx, {
+                      topicName,
+                      levelKey
+                    });
+                    if (item) normalized.push(item);
+                  });
+                }
+              });
+            }
+          });
+        });
+        if (normalized.length) return normalized;
+      }
+
+      const candidateList = Array.isArray(rawData)
+        ? rawData
+        : (rawData && Array.isArray(rawData.questions)
+          ? rawData.questions
+          : (rawData && rawData.data && Array.isArray(rawData.data.questions)
+            ? rawData.data.questions
+            : (rawData && Array.isArray(rawData.data) ? rawData.data : [])));
+
+      return candidateList
+        .map((item, idx) => normalizeQuestionItem(item, idx))
+        .filter(Boolean);
+    }
+
+    async function loadOfflineQuestionnaire(qKey) {
+      const fileName = qKey === "q2" ? "questions2.json" : "questions.json";
+      const urls = [`./${fileName}`, fileName];
+
+      for (const url of urls) {
+        try {
+          const sep = url.includes("?") ? "&" : "?";
+          const res = await fetch(`${url}${sep}_=${Date.now()}`, {
+            cache: "no-store",
+            headers: { "Accept": "application/json, text/plain, */*" }
+          });
+          if (!res.ok) continue;
+
+          const text = await res.text();
+          const cleaned = text.replace(/^\uFEFF/, "").trim();
+          if (!cleaned) {
+            return {
+              ok: false,
+              questions: [],
+              label: `إيرور: ملف ${fileName} فارغ`,
+              message: `إيرور: تم العثور على ${fileName} ولكن محتواه فارغ.`
+            };
+          }
+
+          let parsed;
+          try {
+            parsed = JSON.parse(cleaned);
+          } catch (e) {
+            return {
+              ok: false,
+              questions: [],
+              label: `إيرور: صيغة JSON في ${fileName} غير صالحة`,
+              message: `إيرور: ملف ${fileName} ناقص أو مقطوع أو فيه خطأ في صياغة JSON (${e.message}).`
+            };
+          }
+
+          const normalized = extractQuestionsArray(parsed);
+          if (!normalized.length) {
+            return {
+              ok: false,
+              questions: [],
+              label: `إيرور: لا توجد أسئلة صالحة في ${fileName}`,
+              message: `إيرور: ملف ${fileName} لا يحتوي على أسئلة متوافقة مع البنية المطلوبة.`
+            };
+          }
+
+          return {
+            ok: true,
+            questions: normalized,
+            label: `المصدر: أوفلاين (${fileName})`,
+            message: `تم تحميل ${normalized.length} سؤالاً بنجاح من ${fileName}.`
+          };
+        } catch (err) {
+          // Try next local path
+        }
+      }
+
+      return {
+        ok: false,
+        questions: [],
+        label: `إيرور: ملف ${fileName} غير موجود`,
+        message: `إيرور: لم يتم العثور على الملف المحلي ${fileName}. تأكد من وجوده بجانب index_2.html.`
+      };
+    }
+
+    async function activateQuestionnaire(qKey) {
+      selectedQuestionnaire = qKey === "q2" ? "q2" : "q1";
+      localStorage.setItem(QUESTIONNAIRE_KEY, selectedQuestionnaire);
+      syncQuestionnaireButtons();
+
+      const fileName = selectedQuestionnaire === "q2" ? "questions2.json" : "questions.json";
+      setWelcomeStatus(`جاري فحص الملف المحلي ${fileName}...`, "info");
+
+      const result = await loadOfflineQuestionnaire(selectedQuestionnaire);
+
+      if (result.ok) {
+        QUESTIONS_BANK = result.questions;
+        sourceReady = true;
+        sourceErrorMessage = "";
+        sourceLabelText = result.label;
+        setWelcomeStatus(result.message, "ok");
+      } else {
+        QUESTIONS_BANK = [];
+        sourceReady = false;
+        sourceErrorMessage = result.message;
+        sourceLabelText = result.label;
+        setWelcomeStatus(result.message, "error");
+      }
+
+      updateHUD();
+      renderCategoryDock();
+      return result.ok;
+    }
+
+    function pickQuestionsForTier(tierNum, desiredCount, cat) {
+      if (!QUESTIONS_BANK.length) return [];
+
+      const byTierCat = QUESTIONS_BANK.filter(
+        q => q.tier === tierNum && (cat === "الكل" || q.category === cat)
+      );
+
+      const unseenCat = shuffle(byTierCat.filter(q => !seenMap[q.id]));
+      const seenCatOldestFirst = byTierCat
+        .filter(q => Boolean(seenMap[q.id]))
+        .sort((a, b) => (seenMap[a.id] || 0) - (seenMap[b.id] || 0));
+
+      let selected = [...unseenCat].slice(0, desiredCount);
+
+      if (selected.length < desiredCount) {
+        const otherUnseenTier = shuffle(
+          QUESTIONS_BANK.filter(
+            q => q.tier === tierNum && !seenMap[q.id] && !selected.some(s => s.id === q.id)
+          )
+        );
+        selected = [...selected, ...otherUnseenTier].slice(0, desiredCount);
+      }
+
+      if (selected.length < desiredCount) {
+        const fillerSeen = seenCatOldestFirst.filter(q => !selected.some(s => s.id === q.id));
+        selected = [...selected, ...fillerSeen].slice(0, desiredCount);
+      }
+
+      if (selected.length < desiredCount) {
+        const remaining = shuffle(
+          QUESTIONS_BANK.filter(q => !selected.some(s => s.id === q.id))
+        );
+        selected = [...selected, ...remaining].slice(0, desiredCount);
+      }
+
+      return shuffle(selected);
+    }
+
+    function closeRefModal() {
+      const modal = document.getElementById("refModalBackdrop");
+      const iframe = document.getElementById("refIframe");
+      modal.classList.remove("open");
+      iframe.src = "about:blank";
+    }
+
+    function openRefModal(linkUrl) {
+      const cleaned = cleanLink(linkUrl);
+      if (!cleaned) return;
+
+      const modal = document.getElementById("refModalBackdrop");
+      const urlBar = document.getElementById("refModalUrl");
+      const iframe = document.getElementById("refIframe");
+      const fallback = document.getElementById("refFallback");
+
+      urlBar.textContent = cleaned;
+      fallback.classList.remove("show");
+      iframe.style.display = "block";
+      iframe.src = cleaned;
+      modal.classList.add("open");
+    }
+
+    document.getElementById("refIframe").addEventListener("error", () => {
+      document.getElementById("refIframe").style.display = "none";
+      document.getElementById("refFallback").classList.add("show");
+    });
+
+    function hideResultPopup(withBurst = false, callback = null) {
+      closeRefModal();
+      const popup = document.getElementById("resultPopup");
+      if (!popup.classList.contains("show")) {
+        if (typeof callback === "function") callback();
+        return;
+      }
+
+      if (!withBurst) {
+        popup.classList.remove("show", "closing", "mode-good", "mode-bad");
+        if (typeof callback === "function") callback();
+        return;
+      }
+
+      popup.classList.remove("show");
+      popup.classList.add("closing");
+
+      setTimeout(() => {
+        spawnImplosionBurst(lastAnswerWasCorrect);
+      }, 150);
+
+      setTimeout(() => {
+        popup.classList.remove("closing", "mode-good", "mode-bad");
+        if (typeof callback === "function") callback();
+      }, 340);
+    }
+
+    function openResultPopup(isCorrect, correctAnswerText, noteText, ptsSummaryText, linkUrl = "") {
+      const popup = document.getElementById("resultPopup");
+      const card = document.getElementById("resultPopupCard");
+      const titleEl = document.getElementById("popupStatusTitle");
+      const refBtn = document.getElementById("openRefModalBtn");
+
+      lastAnswerWasCorrect = isCorrect;
+      popup.classList.remove("closing", "mode-good", "mode-bad");
+      card.classList.remove("good", "bad");
+      titleEl.classList.remove("good", "bad");
+
+      if (isCorrect) {
+        popup.classList.add("mode-good");
+        card.classList.add("good");
+        titleEl.classList.add("good");
+        titleEl.textContent = `✓ إجابة صحيحة • ${ptsSummaryText}`;
+      } else {
+        popup.classList.add("mode-bad");
+        card.classList.add("bad");
+        titleEl.classList.add("bad");
+        titleEl.textContent = `✕ إجابة خاطئة • ${ptsSummaryText}`;
+      }
+
+      document.getElementById("popupCorrectAnswer").textContent = correctAnswerText;
+      document.getElementById("popupNoteText").textContent = noteText;
+
+      const cleanedLink = cleanLink(linkUrl);
+      if (cleanedLink) {
+        refBtn.dataset.link = cleanedLink;
+        refBtn.classList.add("show");
+      } else {
+        refBtn.dataset.link = "";
+        refBtn.classList.remove("show");
+      }
+
+      popup.classList.add("show");
+      playTone(isCorrect ? "good" : "bad");
+    }
+
+    function startNewSession(cat = session.category) {
+      stopTimer();
+      hideResultPopup(false);
+      isAdvancingQuestion = false;
+      session.category = cat;
+      session.score = 0;
+      session.streak = 0;
+      session.tierIndex = 0;
+      session.qInTierIndex = 0;
+      session.answeredRecords = [];
+      session.finished = false;
+      session.answeredCurrent = false;
+
+      if (!sourceReady || !QUESTIONS_BANK.length) {
+        session.queues = [[], [], [], []];
+        session.totalQuestionsInSession = TARGET_SESSION_TOTAL;
+        document.getElementById("summaryCard").classList.remove("show");
+        document.getElementById("questionArea").style.display = "block";
+        document.getElementById("activeQuestionHeader").style.display = "flex";
+        document.getElementById("questionText").textContent = sourceErrorMessage || "إيرور: لم يتم العثور على ملف الكيستيونير.";
+        document.getElementById("optionsContainer").innerHTML = "";
+        updateHUD();
+        renderCategoryDock();
+        return;
+      }
+
+      session.queues = TIER_CONFIG.map(cfg => pickQuestionsForTier(cfg.tier, cfg.count, cat));
+      session.totalQuestionsInSession = TARGET_SESSION_TOTAL;
+
+      document.getElementById("summaryCard").classList.remove("show");
+      document.getElementById("questionArea").style.display = "block";
+      document.getElementById("activeQuestionHeader").style.display = "flex";
+
+      if (welcomeOpen) {
+        document.getElementById("questionText").textContent = "اختر الكيستيونير في القائمة ثم اضغط على «ابدأ».";
+        document.getElementById("optionsContainer").innerHTML = "";
+        updateHUD();
+        renderCategoryDock();
+        return;
+      }
+
+      loadCurrentTierQuestion();
+    }
+
+    async function closeWelcomeAndStart() {
+      if (!welcomeOpen) return;
+
+      const ok = await activateQuestionnaire(selectedQuestionnaire);
+      if (!ok) {
+        return;
+      }
+
+      welcomeOpen = false;
+      const welcomeEl = document.getElementById("welcomePopup");
+      welcomeEl.classList.remove("show");
+      setTimeout(() => {
+        welcomeEl.style.display = "none";
+      }, 280);
+      unlockAudio();
+      startNewSession(session.category);
+    }
+
+    function openWelcomeMenu() {
+      stopTimer();
+      hideResultPopup(false);
+      welcomeOpen = true;
+      const welcomeEl = document.getElementById("welcomePopup");
+      welcomeEl.style.display = "flex";
+      requestAnimationFrame(() => welcomeEl.classList.add("show"));
+      syncQuestionnaireButtons();
+    }
+
+    function loadCurrentTierQuestion() {
+      hideResultPopup(false);
+      if (session.tierIndex >= TIER_CONFIG.length) {
+        finishSession();
+        return;
+      }
+
+      const qList = session.queues[session.tierIndex] || [];
+      if (session.qInTierIndex >= qList.length) {
+        session.tierIndex += 1;
+        session.qInTierIndex = 0;
+        if (session.tierIndex >= TIER_CONFIG.length) {
+          finishSession();
+          return;
+        }
+        loadCurrentTierQuestion();
+        return;
+      }
+
+      session.currentQuestion = session.queues[session.tierIndex][session.qInTierIndex];
+      session.answeredCurrent = false;
+      markQuestionAsSeen(session.currentQuestion.id);
+      renderQuestionUI();
+    }
+
+    function computeSessionPercentage() {
+      if (!session.answeredRecords.length) return 0;
+      let sum = 0;
+      session.answeredRecords.forEach(r => {
+        if (r.ok) {
+          const speedFactor = Math.max(0.25, 1 - (r.overtimeSec || 0) * 0.04);
+          sum += speedFactor;
+        } else {
+          sum -= 0.35;
+        }
+      });
+      return Math.max(0, Math.min(100, Math.round((sum / session.answeredRecords.length) * 100)));
+    }
+
+    function evaluateKnowledgeLevel(pct, highestCompletedTier) {
+      if (pct >= 85 && highestCompletedTier >= 4) return "المستوى 4 • راسخ ومتقن";
+      if (pct >= 70 && highestCompletedTier >= 3) return "المستوى 3 • متقدم ومتمكن";
+      if (pct >= 50 && highestCompletedTier >= 2) return "المستوى 2 • متوسط ومستوعب";
+      return "المستوى 1 • تأسيسي (يحتاج مراجعة)";
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function handleTimeoutWrong() {
+      if (session.answeredCurrent || session.finished || welcomeOpen) return;
+      session.answeredCurrent = true;
+      stopTimer();
+
+      const q = session.currentQuestion;
+      const cfg = TIER_CONFIG[session.tierIndex];
+      if (!q || !cfg) return;
+
+      const correctAnswerText = q.options[q.answerIndex];
+      const optsBox = document.getElementById("optionsContainer");
+      if (optsBox) {
+        optsBox.querySelectorAll(".choice-tile").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.isCorrect === "1") b.classList.add("correct");
+        });
+      }
+
+      session.answeredRecords.push({ ok: false, overtimeSec: RED_TIME, tier: cfg.tier });
+      session.score = Math.max(0, session.score - 5);
+      session.streak = 0;
+      updateHUD();
+      renderCategoryDock();
+      openResultPopup(
+        false,
+        correctAnswerText,
+        q.note,
+        "انتهى الوقت (العداد الأخضر والأحمر) • -5 نقاط",
+        q.link
+      );
+    }
+
+    function enterRedCountdown() {
+      timerPhase = "red";
+      timeLeft = RED_TIME;
+      redElapsedSec = 0;
+
+      const circle = document.getElementById("timerCircle");
+      const text = document.getElementById("timerText");
+      const overBadge = document.getElementById("overtimeBadge");
+      const circumference = 138;
+
+      circle.style.stroke = "#f43f5e";
+      circle.style.strokeDashoffset = 0;
+      text.classList.add("red-overtime");
+      text.textContent = timeLeft;
+
+      overBadge.style.display = "inline-block";
+      overBadge.className = "tag-chip overtime";
+      overBadge.textContent = `العداد الأحمر: ${timeLeft}ث`;
+
+      playTone("redStart");
+
+      timerInterval = setInterval(() => {
+        if (session.answeredCurrent || session.finished || welcomeOpen) {
+          stopTimer();
+          return;
+        }
+        if (timeLeft > 1) {
+          timeLeft -= 1;
+          redElapsedSec += 1;
+          text.textContent = timeLeft;
+          circle.style.strokeDashoffset = circumference * (1 - timeLeft / RED_TIME);
+          overBadge.textContent = `العداد الأحمر: ${timeLeft}ث`;
+          playTone("redTick");
+        } else {
+          timeLeft = 0;
+          redElapsedSec = RED_TIME;
+          text.textContent = "0";
+          circle.style.strokeDashoffset = circumference;
+          overBadge.textContent = "انتهى العداد الأحمر";
+          stopTimer();
+          handleTimeoutWrong();
+        }
+      }, 1000);
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerPhase = "green";
+      timeLeft = GREEN_TIME;
+      redElapsedSec = 0;
+
+      const circle = document.getElementById("timerCircle");
+      const text = document.getElementById("timerText");
+      const overBadge = document.getElementById("overtimeBadge");
+      const circumference = 138;
+
+      text.classList.remove("red-overtime");
+      overBadge.style.display = "none";
+
+      if (!session.timerOn) {
+        text.textContent = "∞";
+        circle.style.strokeDashoffset = 0;
+        circle.style.stroke = "#38bdf8";
+        return;
+      }
+
+      // Silent start on green countdown
+      text.textContent = timeLeft;
+      circle.style.strokeDashoffset = 0;
+      circle.style.stroke = "#10b981";
+
+      timerInterval = setInterval(() => {
+        if (session.answeredCurrent || session.finished || welcomeOpen) {
+          stopTimer();
+          return;
+        }
+        if (timeLeft > 1) {
+          timeLeft -= 1;
+          text.textContent = timeLeft;
+          circle.style.strokeDashoffset = circumference * (1 - timeLeft / GREEN_TIME);
+          if (timeLeft <= 5) {
+            circle.style.stroke = "#f59e0b";
+            playTone("greenWarning", timeLeft);
+          }
+        } else {
+          stopTimer();
+          enterRedCountdown();
+        }
+      }, 1000);
+    }
+
+    function updateHUD() {
+      const cfg = TIER_CONFIG[Math.min(session.tierIndex, TIER_CONFIG.length - 1)];
+      const qList = session.queues[session.tierIndex] || [];
+      const currentNumInTier = Math.min(session.qInTierIndex + 1, qList.length || cfg.count);
+      const pct = computeSessionPercentage();
+
+      document.getElementById("bankSizeSub").textContent = sourceReady
+        ? `عدد الأسئلة المتوفرة: ${QUESTIONS_BANK.length} سؤال • الحصة: ${TARGET_SESSION_TOTAL} سؤال`
+        : "لم يتم العثور على ملف كيستيونير صالح (إيرور)";
+      document.getElementById("sourceStatusLabel").textContent = sourceLabelText;
+      document.getElementById("stageVal").textContent = `${cfg.label} / ${TIER_CONFIG.length}`;
+      document.getElementById("scoreVal").textContent = session.score;
+      document.getElementById("qCountVal").textContent = `${currentNumInTier} / ${qList.length || cfg.count} (${session.answeredRecords.length}/${TARGET_SESSION_TOTAL})`;
+      document.getElementById("pctVal").textContent = `${pct}%`;
+      document.getElementById("pctBar").style.width = `${pct}%`;
+
+      document.getElementById("streakVal").textContent = `${session.streak} 🔥`;
+      document.getElementById("rankBadge").textContent = `✦ ${cfg.label} • ${pct}%`;
+      document.getElementById("soundToggleBtn").textContent = session.soundOn ? "🔊 الصوت: مفعل" : "🔇 الصوت: صامت";
+      document.getElementById("timerToggleBtn").textContent = session.timerOn ? "⏱️ المؤقت: 30ث" : "⏱️ المؤقت: حر";
+      syncQuestionnaireButtons();
+    }
+
+    function renderCategoryDock() {
+      const dock = document.getElementById("catDock");
+      dock.innerHTML = "";
+      const pct = computeSessionPercentage();
+
+      CATEGORIES_META.forEach(c => {
+        const countInCat = !sourceReady
+          ? 0
+          : (c.key === "الكل" ? QUESTIONS_BANK.length : QUESTIONS_BANK.filter(q => q.category === c.key).length);
+        const card = document.createElement("button");
+        card.className = `cat-card ${session.category === c.key ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="cat-card-top">
+            <span class="cat-icon"><img src="${c.iconSrc}" alt="${c.label}" onerror="applyFallbackIcon(this, '${c.iconKey}')" /></span>
+            <span class="cat-count">${countInCat} سؤال</span>
+          </div>
+          <div class="cat-name">${c.label}</div>
+          <div class="mini-bar"><div style="width:${session.category === c.key ? pct : 0}%"></div></div>
+        `;
+        card.addEventListener("click", () => {
+          if (!sourceReady) {
+            openWelcomeMenu();
+            return;
+          }
+          welcomeOpen = false;
+          const welcomeEl = document.getElementById("welcomePopup");
+          welcomeEl.classList.remove("show");
+          welcomeEl.style.display = "none";
+          startNewSession(c.key);
+        });
+        dock.appendChild(card);
+      });
+    }
+
+    function renderQuestionUI() {
+      const q = session.currentQuestion;
+      const cfg = TIER_CONFIG[session.tierIndex];
+      if (!q || !cfg) return;
+
+      const metaCat = CATEGORIES_META.find(m => m.key === q.category) || CATEGORIES_META[0];
+      document.getElementById("catBadgeText").textContent = q.category;
+
+      const wrap = document.getElementById("catBadgeIconWrap");
+      if (wrap) {
+        wrap.innerHTML = `<img id="catBadgeIcon" src="${metaCat.iconSrc}" alt="" onerror="applyFallbackIcon(this, '${metaCat.iconKey}')" />`;
+      }
+
+      document.getElementById("stageDescBadge").textContent = cfg.badge;
+      document.getElementById("questionText").textContent = q.q;
+
+      const optsBox = document.getElementById("optionsContainer");
+      optsBox.innerHTML = "";
+
+      const correctAnswerText = q.options[q.answerIndex];
+      const indexed = q.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === q.answerIndex
+      }));
+      const shuffled = shuffle(indexed);
+
+      shuffled.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-tile";
+        btn.dataset.isCorrect = opt.isCorrect ? "1" : "0";
+        btn.innerHTML = `
+          <span>${opt.text}</span>
+          <span class="choice-badge">${idx + 1}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (session.answeredCurrent) return;
+          session.answeredCurrent = true;
+          const delayUsed = timerPhase === "red" ? redElapsedSec : 0;
+          stopTimer();
+
+          optsBox.querySelectorAll(".choice-tile").forEach((b, i) => {
+            b.disabled = true;
+            if (shuffled[i].isCorrect) b.classList.add("correct");
+            else if (b === btn && !opt.isCorrect) b.classList.add("wrong");
+          });
+
+          session.answeredRecords.push({ ok: opt.isCorrect, overtimeSec: delayUsed, tier: cfg.tier });
+
+          if (opt.isCorrect) {
+            const pts = Math.max(2, (cfg.tier * 5) - delayUsed);
+            session.score += pts;
+            session.streak += 1;
+            spawnCelebration("#10b981");
+            updateHUD();
+            renderCategoryDock();
+            openResultPopup(
+              true,
+              correctAnswerText,
+              q.note,
+              delayUsed > 0 ? `+${pts} نقاط (العداد الأحمر +${delayUsed}ث)` : `+${pts} نقاط في الوقت`,
+              q.link
+            );
+          } else {
+            session.score = Math.max(0, session.score - 5);
+            session.streak = 0;
+            updateHUD();
+            renderCategoryDock();
+            openResultPopup(false, correctAnswerText, q.note, "-5 نقاط", q.link);
+          }
+        });
+        optsBox.appendChild(btn);
+      });
+
+      updateHUD();
+      renderCategoryDock();
+      startTimer();
+    }
+
+    function finishSession() {
+      stopTimer();
+      hideResultPopup(false);
+      isAdvancingQuestion = false;
+      session.finished = true;
+      const pct = computeSessionPercentage();
+      const highestTier = session.answeredRecords.reduce((maxT, r) => (r.ok ? Math.max(maxT, r.tier) : maxT), 1);
+      const levelLabel = evaluateKnowledgeLevel(pct, highestTier);
+
+      document.getElementById("questionArea").style.display = "none";
+      document.getElementById("activeQuestionHeader").style.display = "none";
+
+      const sumCard = document.getElementById("summaryCard");
+      sumCard.classList.add("show");
+
+      document.getElementById("finalPctVal").textContent = `${pct}%`;
+      document.getElementById("finalKnowledgeLevel").textContent = levelLabel;
+      document.getElementById("finalScoreVal").textContent = session.score;
+      document.getElementById("finalAnsweredVal").textContent = `${session.answeredRecords.length} / ${TARGET_SESSION_TOTAL}`;
+
+      document.getElementById("summaryNarrative").textContent =
+        `لقد أنهيت الحصة (${session.answeredRecords.length}/${TARGET_SESSION_TOTAL}) بنسبة ${pct}% ومجموع ${session.score} نقطة، وبناءً على دقتك وسرعتك في الإجابة عبر المستويات، فإن المستوى المعرفي الذي وصلت إليه هو: ${levelLabel}.`;
+
+      spawnCelebration("#f59e0b");
+      playTone("good");
+      updateHUD();
+      renderCategoryDock();
+    }
+
+    document.getElementById("chooseQ1Btn").addEventListener("click", () => {
+      activateQuestionnaire("q1");
+    });
+
+    document.getElementById("chooseQ2Btn").addEventListener("click", () => {
+      activateQuestionnaire("q2");
+    });
+
+    document.getElementById("changeSourceMenuBtn").addEventListener("click", openWelcomeMenu);
+
+    document.getElementById("openRefModalBtn").addEventListener("click", (e) => {
+      openRefModal(e.currentTarget.dataset.link || "");
+    });
+
+    document.getElementById("closeRefModalTopBtn").addEventListener("click", closeRefModal);
+
+    document.getElementById("refModalBackdrop").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeRefModal();
+    });
+
+    document.getElementById("startAppBtn").addEventListener("click", closeWelcomeAndStart);
+    document.getElementById("popupNextBtn").addEventListener("click", () => {
+      if (session.finished || isAdvancingQuestion) return;
+      isAdvancingQuestion = true;
+      session.qInTierIndex += 1;
+      hideResultPopup(true, () => {
+        isAdvancingQuestion = false;
+        loadCurrentTierQuestion();
+      });
+    });
+
+    document.getElementById("popupFinishBtn").addEventListener("click", finishSession);
+    document.getElementById("finishEarlyBtn").addEventListener("click", finishSession);
+    document.getElementById("restartSessionBtn").addEventListener("click", () => startNewSession(session.category));
+    document.getElementById("resetBtn").addEventListener("click", () => startNewSession(session.category));
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      session.soundOn = !session.soundOn;
+      updateHUD();
+      if (session.soundOn) {
+        unlockAudio();
+        playTone("good");
+      }
+    });
+
+    document.getElementById("timerToggleBtn").addEventListener("click", () => {
+      session.timerOn = !session.timerOn;
+      updateHUD();
+      if (!welcomeOpen && !session.finished) startTimer();
+    });
+    document.getElementById("timerRingWrap").addEventListener("click", () => {
+      document.getElementById("timerToggleBtn").click();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("refModalBackdrop").classList.contains("open")) {
+        if (e.key === "Escape") closeRefModal();
+        return;
+      }
+      if (welcomeOpen) {
+        if (e.key === "Enter" && document.activeElement.tagName !== "INPUT") {
+          e.preventDefault();
+          closeWelcomeAndStart();
+        }
+        return;
+      }
+      if (session.finished) return;
+      const popupOpen = document.getElementById("resultPopup").classList.contains("show");
+      if (popupOpen && e.key === "Enter") {
+        document.getElementById("popupNextBtn").click();
+        return;
+      }
+      if (!popupOpen && ["1", "2", "3"].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll("#optionsContainer .choice-tile");
+        if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+      }
+    });
+
+    async function initApp() {
+      loadSeenHistory();
+      syncQuestionnaireButtons();
+      await activateQuestionnaire(selectedQuestionnaire);
+      startNewSession("الكل");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
