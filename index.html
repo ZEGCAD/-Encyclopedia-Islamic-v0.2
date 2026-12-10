@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</title>
-  <link rel="icon" type="image/png" href="icons/app-icon.png" />
-  <link rel="apple-touch-icon" href="icons/app-icon.png" />
+  <link rel="icon" type="image/png" href="/app-icon.png" />
+  <link rel="apple-touch-icon" href="/app-icon.png" />
   <style>
     :root {
       --bg: #000000;
@@ -1136,7 +1136,7 @@
     <div class="welcome-card">
       <div class="welcome-header">
         <div class="welcome-icon-box">
-          <img src="icons/app-icon.png" alt="مشكاة المعرفة" width="40" height="40" style="border-radius:10px;" onerror="applyFallbackIcon(this, 'app')" />
+          <img src="/app-icon.png" alt="مشكاة المعرفة" width="40" height="40" style="border-radius:10px;" onerror="applyFallbackIcon(this, 'app')" />
         </div>
         <div>
           <div class="welcome-title" id="welcomeTitle">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
@@ -1233,7 +1233,7 @@
         <div class="ornate-banner">
           <div class="ornate-title-wrap">
             <div class="ornate-arabesque" id="bannerIconSlot">
-              <img src="icons/app-icon.png" alt="مشكاة المعرفة" width="32" height="32" style="border-radius:8px;" data-icon-key="app" onerror="applyFallbackIcon(this, 'app')" />
+              <img src="/app-icon.png" alt="مشكاة المعرفة" width="32" height="32" style="border-radius:8px;" data-icon-key="app" onerror="applyFallbackIcon(this, 'app')" />
             </div>
             <div>
               <div class="ornate-heading">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
@@ -1267,7 +1267,7 @@
           <div class="arena-tags">
             <span class="tag-chip emerald" id="catBadge">
               <span class="chip-icon" id="catBadgeIconWrap">
-                <img id="catBadgeIcon" src="icons/aqeedah.png" alt="" data-icon-key="aqeedah" onerror="applyFallbackIcon(this, 'aqeedah')" />
+                <img id="catBadgeIcon" src="/aqeedah.png" alt="" data-icon-key="aqeedah" onerror="applyFallbackIcon(this, 'aqeedah')" />
               </span>
               <span id="catBadgeText">العقيدة والتوحيد</span>
             </span>
@@ -1339,7 +1339,7 @@
       <footer class="hud-header">
         <div class="logo-wrap">
           <div class="logo-emblem" id="footerIconSlot">
-            <img src="icons/app-icon.png" alt="أيقونة البرنامج" width="36" height="36" style="border-radius:10px;" data-icon-key="app" onerror="applyFallbackIcon(this, 'app')" />
+            <img src="/app-icon.png" alt="أيقونة البرنامج" width="36" height="36" style="border-radius:10px;" data-icon-key="app" onerror="applyFallbackIcon(this, 'app')" />
           </div>
           <div>
             <div class="logo-title">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
@@ -1388,12 +1388,12 @@
     const TARGET_SESSION_TOTAL = TIER_CONFIG.reduce((sum, c) => sum + c.count, 0);
 
     const CATEGORIES_META = [
-      { key: "الكل", label: "جميع المحاور", iconSrc: "icons/app-icon.png", iconKey: "app" },
-      { key: "العقيدة والتوحيد", label: "العقيدة والتوحيد", iconSrc: "icons/aqeedah.png", iconKey: "aqeedah" },
-      { key: "العبادات والفقه", label: "العبادات والفقه", iconSrc: "icons/fiqh.png", iconKey: "fiqh" },
-      { key: "القرآن وعلومه", label: "القرآن وعلومه", iconSrc: "icons/quran.png", iconKey: "quran" },
-      { key: "السيرة النبوية", label: "السيرة النبوية ﷺ", iconSrc: "icons/seerah.png", iconKey: "seerah" },
-      { key: "التاريخ الإسلامي", label: "التاريخ الإسلامي", iconSrc: "icons/history.png", iconKey: "history" }
+      { key: "الكل", label: "جميع المحاور", iconSrc: "/app-icon.png", iconKey: "app" },
+      { key: "العقيدة والتوحيد", label: "العقيدة والتوحيد", iconSrc: "/aqeedah.png", iconKey: "aqeedah" },
+      { key: "العبادات والفقه", label: "العبادات والفقه", iconSrc: "/fiqh.png", iconKey: "fiqh" },
+      { key: "القرآن وعلومه", label: "القرآن وعلومه", iconSrc: "/quran.png", iconKey: "quran" },
+      { key: "السيرة النبوية", label: "السيرة النبوية ﷺ", iconSrc: "/seerah.png", iconKey: "seerah" },
+      { key: "التاريخ الإسلامي", label: "التاريخ الإسلامي", iconSrc: "/history.png", iconKey: "history" }
     ];
 
     function normalizeCategoryName(rawCat) {
