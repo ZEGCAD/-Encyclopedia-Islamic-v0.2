@@ -577,20 +577,75 @@
       box-shadow: 0 0 18px rgba(16, 185, 129, 0.4);
     }
 
-    .tts-notice {
+    /* بوب أب موني لإعداد صوت القراءة العربي */
+    .voice-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(10px);
+      z-index: 180;
       display: none;
-      margin-bottom: 14px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fde68a;
-      font-size: 0.82rem;
-      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
     }
 
-    .tts-notice.show {
-      display: block;
+    .voice-modal-backdrop.open {
+      display: flex;
+    }
+
+    .voice-modal-card {
+      width: 100%;
+      max-width: 470px;
+      background: linear-gradient(165deg, rgba(18, 25, 39, 0.99), rgba(8, 12, 20, 0.99));
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: welcomePopIn 0.24s ease;
+    }
+
+    .voice-modal-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fcd34d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .voice-modal-body {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.75;
+    }
+
+    .voice-modal-steps {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      line-height: 1.75;
+    }
+
+    .voice-modal-steps strong {
+      color: #6ee7b7;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .voice-modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
     }
 
     .choices-grid {
@@ -1339,6 +1394,27 @@
     </div>
   </div>
 
+  <!-- بوب أب موني لإعداد حزمة الصوت العربي -->
+  <div class="voice-modal-backdrop" id="voiceSetupModal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="voice-modal-card">
+      <div class="voice-modal-title">
+        <span id="voiceModalTitle">🗣️ إعداد صوت القراءة العربي</span>
+        <button type="button" class="tool-btn" id="closeVoiceModalX">✕</button>
+      </div>
+      <div class="voice-modal-body">
+        حزمة الصوت العربي غير مثبّتة أو غير مفعّلة حالياً على جهازك أو متصفحك، لذلك لا يتم نطق الأسئلة العربية.
+      </div>
+      <div class="voice-modal-steps">
+        1. في <strong>Windows</strong>: افتح <strong>Settings &gt; Time &amp; language &gt; Speech</strong> وأضف صوتاً عربياً مثل <strong>Arabic (Saudi Arabia) - Naayf</strong> أو <strong>Hoda</strong>.<br />
+        2. أو افتح التطبيق في متصفح <strong>Microsoft Edge</strong> حيث تتوفر أصوات <strong>Microsoft Hoda</strong> / <strong>Microsoft Naayf</strong> جاهزة غالباً.
+      </div>
+      <div class="voice-modal-actions">
+        <button type="button" class="tool-btn" id="closeVoiceModalBtn">إغلاق</button>
+        <button type="button" class="btn-primary-glow" id="recheckVoiceBtn">إعادة فحص الصوت الآن ↻</button>
+      </div>
+    </div>
+  </div>
+
   <div class="result-popup-backdrop" id="resultPopup">
     <div class="result-popup-card" id="resultPopupCard">
       <div class="popup-status-title" id="popupStatusTitle">النتيجة</div>
@@ -1441,7 +1517,6 @@
             <div class="question-box-text" id="questionText">في انتظار بدء الحصة...</div>
             <button type="button" class="speak-q-btn" id="speakQuestionBtn" title="قراءة السؤال صوتياً">🔊</button>
           </div>
-          <div class="tts-notice" id="ttsNotice"></div>
           <div class="choices-grid" id="optionsContainer"></div>
 
           <div class="nav-footer">
@@ -1632,16 +1707,14 @@
       }
     }
 
-    function showTtsNotice(msg) {
-      const box = document.getElementById("ttsNotice");
-      if (!box) return;
-      if (!msg) {
-        box.textContent = "";
-        box.classList.remove("show");
-      } else {
-        box.textContent = msg;
-        box.classList.add("show");
-      }
+    function openVoiceSetupModal() {
+      const modal = document.getElementById("voiceSetupModal");
+      if (modal) modal.classList.add("open");
+    }
+
+    function closeVoiceSetupModal() {
+      const modal = document.getElementById("voiceSetupModal");
+      if (modal) modal.classList.remove("open");
     }
 
     function stopSpeaking() {
@@ -1665,9 +1738,9 @@
       );
     }
 
-    function speakQuestionOnly() {
+    function speakQuestionOnly(openModalIfMissing = true) {
       if (!("speechSynthesis" in window)) {
-        showTtsNotice("المتصفح الحالي لا يدعم القراءة الصوتية.");
+        if (openModalIfMissing) openVoiceSetupModal();
         return;
       }
 
@@ -1681,11 +1754,11 @@
 
       const arVoice = findArabicVoice();
       if (!arVoice) {
-        showTtsNotice("ملاحظة: حزمة الصوت العربي غير مثبّتة في نظام التشغيل (Windows)، لذلك لا يمكن نطق النص العربي.");
+        if (openModalIfMissing) openVoiceSetupModal();
         return;
       }
 
-      showTtsNotice("");
+      closeVoiceSetupModal();
       window.speechSynthesis.cancel();
 
       const cleanQuestionText = String(q.q)
@@ -2425,7 +2498,7 @@
 
     function startNewSession(cat = session.category) {
       stopSpeaking();
-      showTtsNotice("");
+      closeVoiceSetupModal();
       stopTimer();
       hideResultPopup(false);
       isAdvancingQuestion = false;
@@ -2500,7 +2573,6 @@
 
     function loadCurrentTierQuestion() {
       stopSpeaking();
-      showTtsNotice("");
       hideResultPopup(false);
       if (session.tierIndex >= TIER_CONFIG.length) {
         finishSession();
@@ -3019,7 +3091,17 @@
     });
 
     document.getElementById("speakQuestionBtn").addEventListener("click", () => {
-      speakQuestionOnly();
+      speakQuestionOnly(true);
+    });
+
+    document.getElementById("closeVoiceModalBtn").addEventListener("click", closeVoiceSetupModal);
+    document.getElementById("closeVoiceModalX").addEventListener("click", closeVoiceSetupModal);
+    document.getElementById("voiceSetupModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeVoiceSetupModal();
+    });
+    document.getElementById("recheckVoiceBtn").addEventListener("click", () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+      speakQuestionOnly(true);
     });
 
     document.getElementById("changeSourceMenuBtn").addEventListener("click", openWelcomeMenu);
@@ -3070,6 +3152,10 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (document.getElementById("voiceSetupModal").classList.contains("open")) {
+        if (e.key === "Escape") closeVoiceSetupModal();
+        return;
+      }
       if (document.getElementById("refModalBackdrop").classList.contains("open")) {
         if (e.key === "Escape") closeRefModal();
         return;
