@@ -534,12 +534,63 @@
       text-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
     }
 
+    .question-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
     .question-box-text {
       font-size: 1.28rem;
       font-weight: 800;
       line-height: 1.7;
       color: #ffffff;
-      margin-bottom: 20px;
+      flex: 1;
+    }
+
+    .speak-q-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .speak-q-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      transform: scale(1.05);
+    }
+
+    .speak-q-btn.speaking {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.4);
+    }
+
+    .tts-notice {
+      display: none;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .tts-notice.show {
+      display: block;
     }
 
     .choices-grid {
@@ -1386,7 +1437,11 @@
         </div>
 
         <div id="questionArea">
-          <div class="question-box-text" id="questionText">في انتظار بدء الحصة...</div>
+          <div class="question-row">
+            <div class="question-box-text" id="questionText">في انتظار بدء الحصة...</div>
+            <button type="button" class="speak-q-btn" id="speakQuestionBtn" title="قراءة السؤال صوتياً">🔊</button>
+          </div>
+          <div class="tts-notice" id="ttsNotice"></div>
           <div class="choices-grid" id="optionsContainer"></div>
 
           <div class="nav-footer">
@@ -1434,7 +1489,6 @@
       <div class="toolbar">
         <div class="action-tools">
           <button class="tool-btn active-bank" id="quickToggleBankBtn">🔀 المجموعة: الأولى</button>
-          <button class="tool-btn" id="ttsToggleBtn">🗣️ القراءة: متوقف</button>
           <button class="tool-btn" id="changeSourceMenuBtn">📁 نافذة المجموعات</button>
           <button class="tool-btn" id="timerToggleBtn">⏱️ المؤقت: 30ث</button>
           <button class="tool-btn" id="soundToggleBtn">🔊 الصوت: مفعل</button>
@@ -1566,9 +1620,32 @@
     let isAdvancingQuestion = false;
     let lastAnswerWasCorrect = true;
     let welcomeOpen = true;
-    let ttsEnabled = false;
+    let isReadingQuestion = false;
+
+    function setSpeakBtnState(active) {
+      isReadingQuestion = active;
+      const btn = document.getElementById("speakQuestionBtn");
+      if (btn) {
+        btn.classList.toggle("speaking", active);
+        btn.textContent = active ? "⏹️" : "🔊";
+        btn.title = active ? "إيقاف القراءة" : "قراءة السؤال صوتياً";
+      }
+    }
+
+    function showTtsNotice(msg) {
+      const box = document.getElementById("ttsNotice");
+      if (!box) return;
+      if (!msg) {
+        box.textContent = "";
+        box.classList.remove("show");
+      } else {
+        box.textContent = msg;
+        box.classList.add("show");
+      }
+    }
 
     function stopSpeaking() {
+      setSpeakBtnState(false);
       if ("speechSynthesis" in window) {
         try {
           window.speechSynthesis.cancel();
@@ -1576,27 +1653,66 @@
       }
     }
 
-    function speakArabicText(text) {
-      if (!ttsEnabled || !("speechSynthesis" in window) || !text) return;
-      try {
-        stopSpeaking();
-        const utter = new SpeechSynthesisUtterance(String(text));
-        utter.lang = "ar-SA";
-        utter.rate = 0.98;
-        utter.pitch = 1.0;
-
-        const voices = window.speechSynthesis.getVoices();
-        const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
-        if (arVoice) utter.voice = arVoice;
-
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
+    function findArabicVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase() === "ar-sa") ||
+        voices.find(v => v.lang && v.lang.toLowerCase() === "ar-ma") ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar")) ||
+        voices.find(v => v.name && /arab|عرب/i.test(v.name)) ||
+        null
+      );
     }
 
-    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
-      window.speechSynthesis.addEventListener("voiceschanged", () => {
-        window.speechSynthesis.getVoices();
-      });
+    function speakQuestionOnly() {
+      if (!("speechSynthesis" in window)) {
+        showTtsNotice("المتصفح الحالي لا يدعم القراءة الصوتية.");
+        return;
+      }
+
+      if (isReadingQuestion || window.speechSynthesis.speaking) {
+        stopSpeaking();
+        return;
+      }
+
+      const q = session.currentQuestion;
+      if (!q || !q.q) return;
+
+      const arVoice = findArabicVoice();
+      if (!arVoice) {
+        showTtsNotice("ملاحظة: حزمة الصوت العربي غير مثبّتة في نظام التشغيل (Windows)، لذلك لا يمكن نطق النص العربي.");
+        return;
+      }
+
+      showTtsNotice("");
+      window.speechSynthesis.cancel();
+
+      const cleanQuestionText = String(q.q)
+        .replace(/ﷺ/g, "صلى الله عليه وسلم")
+        .replace(/[«»"()]/g, " ")
+        .trim();
+
+      const utter = new SpeechSynthesisUtterance(cleanQuestionText);
+      utter.voice = arVoice;
+      utter.lang = arVoice.lang || "ar-SA";
+      utter.rate = 0.96;
+      utter.pitch = 1.0;
+
+      utter.onstart = () => setSpeakBtnState(true);
+      utter.onend = () => setSpeakBtnState(false);
+      utter.onerror = () => setSpeakBtnState(false);
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      if (typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", () => {
+          window.speechSynthesis.getVoices();
+        });
+      }
     }
 
     function cleanLink(raw) {
@@ -1620,12 +1736,6 @@
       if (quickBtn) {
         const shortName = selectedQuestionnaire === "q2" ? "الثانية" : "الأولى";
         quickBtn.textContent = `🔀 المجموعة: ${shortName}`;
-      }
-
-      const ttsBtn = document.getElementById("ttsToggleBtn");
-      if (ttsBtn) {
-        ttsBtn.textContent = ttsEnabled ? "🗣️ القراءة: مفعل" : "🗣️ القراءة: متوقف";
-        ttsBtn.classList.toggle("active-bank", ttsEnabled);
       }
     }
 
@@ -2254,6 +2364,7 @@
     }
 
     function openResultPopup(isCorrect, correctAnswerText, noteText, ptsSummaryText, linkUrl = "") {
+      stopSpeaking();
       const popup = document.getElementById("resultPopup");
       const card = document.getElementById("resultPopupCard");
       const titleEl = document.getElementById("popupStatusTitle");
@@ -2290,7 +2401,6 @@
 
       popup.classList.add("show");
       playTone(isCorrect ? "good" : "bad");
-      speakArabicText(`الجواب الصحيح هو: ${correctAnswerText}. ${noteText}`);
     }
 
     function switchCategoryPreserveProgress(newCat) {
@@ -2315,6 +2425,7 @@
 
     function startNewSession(cat = session.category) {
       stopSpeaking();
+      showTtsNotice("");
       stopTimer();
       hideResultPopup(false);
       isAdvancingQuestion = false;
@@ -2388,6 +2499,8 @@
     }
 
     function loadCurrentTierQuestion() {
+      stopSpeaking();
+      showTtsNotice("");
       hideResultPopup(false);
       if (session.tierIndex >= TIER_CONFIG.length) {
         finishSession();
@@ -2855,9 +2968,6 @@
         optsBox.appendChild(btn);
       });
 
-      const spokenChoices = shuffled.map((o, i) => `الاختيار ${i + 1}: ${o.text}`).join("، ");
-      speakArabicText(`${q.q}. ${spokenChoices}`);
-
       updateHUD();
       renderCategoryDock();
       startTimer();
@@ -2908,15 +3018,8 @@
       switchQuestionnaireMidSession(nextKey);
     });
 
-    document.getElementById("ttsToggleBtn").addEventListener("click", () => {
-      ttsEnabled = !ttsEnabled;
-      syncQuestionnaireButtons();
-      if (!ttsEnabled) {
-        stopSpeaking();
-      } else if (!welcomeOpen && !session.finished && session.currentQuestion && !session.answeredCurrent) {
-        const spokenChoices = session.currentQuestion.options.map((o, i) => `الاختيار ${i + 1}: ${o}`).join("، ");
-        speakArabicText(`${session.currentQuestion.q}. ${spokenChoices}`);
-      }
+    document.getElementById("speakQuestionBtn").addEventListener("click", () => {
+      speakQuestionOnly();
     });
 
     document.getElementById("changeSourceMenuBtn").addEventListener("click", openWelcomeMenu);
