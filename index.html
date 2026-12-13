@@ -1434,6 +1434,7 @@
       <div class="toolbar">
         <div class="action-tools">
           <button class="tool-btn active-bank" id="quickToggleBankBtn">🔀 المجموعة: الأولى</button>
+          <button class="tool-btn" id="ttsToggleBtn">🗣️ القراءة: متوقف</button>
           <button class="tool-btn" id="changeSourceMenuBtn">📁 نافذة المجموعات</button>
           <button class="tool-btn" id="timerToggleBtn">⏱️ المؤقت: 30ث</button>
           <button class="tool-btn" id="soundToggleBtn">🔊 الصوت: مفعل</button>
@@ -1565,6 +1566,38 @@
     let isAdvancingQuestion = false;
     let lastAnswerWasCorrect = true;
     let welcomeOpen = true;
+    let ttsEnabled = false;
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function speakArabicText(text) {
+      if (!ttsEnabled || !("speechSynthesis" in window) || !text) return;
+      try {
+        stopSpeaking();
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = "ar-SA";
+        utter.rate = 0.98;
+        utter.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
+        if (arVoice) utter.voice = arVoice;
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        window.speechSynthesis.getVoices();
+      });
+    }
 
     function cleanLink(raw) {
       if (!raw || typeof raw !== "string") return "";
@@ -1587,6 +1620,12 @@
       if (quickBtn) {
         const shortName = selectedQuestionnaire === "q2" ? "الثانية" : "الأولى";
         quickBtn.textContent = `🔀 المجموعة: ${shortName}`;
+      }
+
+      const ttsBtn = document.getElementById("ttsToggleBtn");
+      if (ttsBtn) {
+        ttsBtn.textContent = ttsEnabled ? "🗣️ القراءة: مفعل" : "🗣️ القراءة: متوقف";
+        ttsBtn.classList.toggle("active-bank", ttsEnabled);
       }
     }
 
@@ -2098,6 +2137,7 @@
     }
 
     async function switchQuestionnaireMidSession(targetKey) {
+      stopSpeaking();
       const nextKey = targetKey || (selectedQuestionnaire === "q1" ? "q2" : "q1");
       const ok = await activateQuestionnaire(nextKey);
       if (!ok) return;
@@ -2164,6 +2204,7 @@
     }
 
     function openRefModal(linkUrl) {
+      stopSpeaking();
       const cleaned = cleanLink(linkUrl);
       if (!cleaned) return;
 
@@ -2185,6 +2226,7 @@
     });
 
     function hideResultPopup(withBurst = false, callback = null) {
+      stopSpeaking();
       closeRefModal();
       const popup = document.getElementById("resultPopup");
       if (!popup.classList.contains("show")) {
@@ -2248,9 +2290,11 @@
 
       popup.classList.add("show");
       playTone(isCorrect ? "good" : "bad");
+      speakArabicText(`الجواب الصحيح هو: ${correctAnswerText}. ${noteText}`);
     }
 
     function switchCategoryPreserveProgress(newCat) {
+      stopSpeaking();
       if (session.finished || (session.answeredRecords.length === 0 && !session.currentQuestion)) {
         startNewSession(newCat);
         return;
@@ -2270,6 +2314,7 @@
     }
 
     function startNewSession(cat = session.category) {
+      stopSpeaking();
       stopTimer();
       hideResultPopup(false);
       isAdvancingQuestion = false;
@@ -2332,6 +2377,7 @@
     }
 
     function openWelcomeMenu() {
+      stopSpeaking();
       stopTimer();
       hideResultPopup(false);
       welcomeOpen = true;
@@ -2809,12 +2855,16 @@
         optsBox.appendChild(btn);
       });
 
+      const spokenChoices = shuffled.map((o, i) => `الاختيار ${i + 1}: ${o.text}`).join("، ");
+      speakArabicText(`${q.q}. ${spokenChoices}`);
+
       updateHUD();
       renderCategoryDock();
       startTimer();
     }
 
     function finishSession() {
+      stopSpeaking();
       stopTimer();
       hideResultPopup(false);
       isAdvancingQuestion = false;
@@ -2858,6 +2908,17 @@
       switchQuestionnaireMidSession(nextKey);
     });
 
+    document.getElementById("ttsToggleBtn").addEventListener("click", () => {
+      ttsEnabled = !ttsEnabled;
+      syncQuestionnaireButtons();
+      if (!ttsEnabled) {
+        stopSpeaking();
+      } else if (!welcomeOpen && !session.finished && session.currentQuestion && !session.answeredCurrent) {
+        const spokenChoices = session.currentQuestion.options.map((o, i) => `الاختيار ${i + 1}: ${o}`).join("، ");
+        speakArabicText(`${session.currentQuestion.q}. ${spokenChoices}`);
+      }
+    });
+
     document.getElementById("changeSourceMenuBtn").addEventListener("click", openWelcomeMenu);
 
     document.getElementById("openRefModalBtn").addEventListener("click", (e) => {
@@ -2873,6 +2934,7 @@
     document.getElementById("startAppBtn").addEventListener("click", closeWelcomeAndStart);
     document.getElementById("popupNextBtn").addEventListener("click", () => {
       if (session.finished || isAdvancingQuestion) return;
+      stopSpeaking();
       isAdvancingQuestion = true;
       session.qInTierIndex += 1;
       hideResultPopup(true, () => {
