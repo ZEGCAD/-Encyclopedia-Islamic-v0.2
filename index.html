@@ -995,7 +995,7 @@
 
     .cat-dock {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
     }
 
@@ -1008,6 +1008,9 @@
       cursor: pointer;
       text-align: right;
       transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .cat-card:hover {
@@ -1025,7 +1028,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      gap: 6px;
     }
 
     .cat-icon {
@@ -1036,6 +1039,7 @@
       place-items: center;
       background: rgba(255, 255, 255, 0.06);
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .cat-icon img,
@@ -1052,24 +1056,62 @@
       font-weight: 700;
     }
 
+    .cat-pct-pill {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+    }
+
     .cat-name {
       font-size: 0.9rem;
       font-weight: 800;
       color: #fff;
-      margin-bottom: 6px;
     }
 
-    .mini-bar {
-      height: 4px;
+    .tri-bar {
+      height: 7px;
       background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
       overflow: hidden;
+      display: flex;
+      width: 100%;
     }
-    .mini-bar > div {
+
+    .tri-seg-green {
       height: 100%;
-      background: linear-gradient(90deg, var(--emerald), var(--gold));
+      background: #10b981;
       transition: width 0.3s ease;
     }
+
+    .tri-seg-yellow {
+      height: 100%;
+      background: #f59e0b;
+      transition: width 0.3s ease;
+    }
+
+    .tri-seg-red {
+      height: 100%;
+      background: #f43f5e;
+      transition: width 0.3s ease;
+    }
+
+    .cat-color-legend {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      line-height: 1.35;
+      flex-wrap: wrap;
+    }
+
+    .leg-green { color: #6ee7b7; }
+    .leg-yellow { color: #fcd34d; }
+    .leg-red { color: #fda4af; }
+    .leg-muted { color: var(--muted); }
 
     .hud-header {
       display: flex;
@@ -2287,7 +2329,13 @@
           highestTier: 1,
           rushedCount: 0,
           rushedRatio: 0,
-          avgResponseSec: 0
+          avgResponseSec: 0,
+          greenPct: 0,
+          yellowPct: 0,
+          redPct: 0,
+          greenCount: 0,
+          yellowCount: 0,
+          redCount: 0
         };
       }
 
@@ -2295,10 +2343,14 @@
       let rushedCount = 0;
       let totalSec = 0;
       let highestTier = 1;
+      let greenCount = 0;
+      let yellowCount = 0;
+      let redCount = 0;
 
       records.forEach(r => {
         const respSec = typeof r.responseSec === "number" ? r.responseSec : MIN_THINK_SECONDS;
         const isRushed = respSec < MIN_THINK_SECONDS;
+        const isLate = (r.overtimeSec || 0) > 0;
         totalSec += respSec;
         if (isRushed) rushedCount += 1;
 
@@ -2309,14 +2361,25 @@
           if (!isRushed) {
             highestTier = Math.max(highestTier, r.tier || 1);
           }
+          if (isRushed || isLate) {
+            yellowCount += 1;
+          } else {
+            greenCount += 1;
+          }
         } else {
           sum -= isRushed ? 0.55 : 0.35;
+          redCount += 1;
         }
       });
 
-      const rushedRatio = rushedCount / records.length;
+      const totalAnswered = records.length;
+      const greenPct = Math.round((greenCount / totalAnswered) * 100);
+      const yellowPct = Math.round((yellowCount / totalAnswered) * 100);
+      const redPct = Math.max(0, 100 - greenPct - yellowPct);
+
+      const rushedRatio = rushedCount / totalAnswered;
       const rushFactor = 1 - rushedRatio * 0.25;
-      const rawPct = Math.round(((sum / records.length) * 100) * rushFactor);
+      const rawPct = Math.round(((sum / totalAnswered) * 100) * rushFactor);
       const pct = Math.max(0, Math.min(100, rawPct));
 
       return {
@@ -2324,7 +2387,13 @@
         highestTier,
         rushedCount,
         rushedRatio,
-        avgResponseSec: Number((totalSec / records.length).toFixed(1))
+        avgResponseSec: Number((totalSec / totalAnswered).toFixed(1)),
+        greenPct,
+        yellowPct,
+        redPct,
+        greenCount,
+        yellowCount,
+        redCount
       };
     }
 
@@ -2366,14 +2435,13 @@
           `;
         } else {
           const metrics = computeRecordsMetrics(topicRecords);
-          const correctCount = topicRecords.filter(r => r.ok).length;
           const levelLabel = evaluateKnowledgeLevel(metrics.pct, metrics.highestTier, metrics.rushedRatio);
           const rushNote = metrics.rushedCount > 0 ? ` • تسرّع: ${metrics.rushedCount}` : "";
 
           card.innerHTML = `
             <div class="topic-level-name">${topicName}</div>
             <div class="topic-level-badge">${levelLabel} • ${metrics.pct}%</div>
-            <div class="topic-level-meta">صحيح: ${correctCount} من ${topicRecords.length} • متوسط الوقت: ${metrics.avgResponseSec}ث${rushNote}</div>
+            <div class="topic-level-meta">أخضر: ${metrics.greenCount} (${metrics.greenPct}%) • أصفر: ${metrics.yellowCount} (${metrics.yellowPct}%) • أحمر: ${metrics.redCount} (${metrics.redPct}%) • متوسط: ${metrics.avgResponseSec}ث${rushNote}</div>
           `;
         }
 
@@ -2540,24 +2608,76 @@
       syncQuestionnaireButtons();
     }
 
+    function getCategoryDockStats(catKey) {
+      if (catKey === "الكل") {
+        const m = computeRecordsMetrics(session.answeredRecords);
+        return {
+          answeredCount: session.answeredRecords.length,
+          pct: m.pct,
+          greenPct: m.greenPct,
+          yellowPct: m.yellowPct,
+          redPct: m.redPct,
+          greenCount: m.greenCount,
+          yellowCount: m.yellowCount,
+          redCount: m.redCount
+        };
+      }
+      const topicRecords = session.answeredRecords.filter(r => r.category === catKey);
+      const m = computeRecordsMetrics(topicRecords);
+      return {
+        answeredCount: topicRecords.length,
+        pct: m.pct,
+        greenPct: m.greenPct,
+        yellowPct: m.yellowPct,
+        redPct: m.redPct,
+        greenCount: m.greenCount,
+        yellowCount: m.yellowCount,
+        redCount: m.redCount
+      };
+    }
+
     function renderCategoryDock() {
       const dock = document.getElementById("catDock");
       dock.innerHTML = "";
-      const pct = computeSessionPercentage();
 
       CATEGORIES_META.forEach(c => {
         const countInCat = !sourceReady
           ? 0
           : (c.key === "الكل" ? QUESTIONS_BANK.length : QUESTIONS_BANK.filter(q => q.category === c.key).length);
+        const stats = getCategoryDockStats(c.key);
+        const hasAnswers = stats.answeredCount > 0;
+
+        let legendHtml = `<span class="leg-muted">بانتظار الإجابة</span>`;
+        if (hasAnswers) {
+          if (session.finished) {
+            legendHtml = `
+              <span class="leg-green">أخضر: ${stats.greenCount} (${stats.greenPct}%)</span>
+              <span class="leg-yellow">أصفر: ${stats.yellowCount} (${stats.yellowPct}%)</span>
+              <span class="leg-red">أحمر: ${stats.redCount} (${stats.redPct}%)</span>
+            `;
+          } else {
+            legendHtml = `
+              <span class="leg-green">أخضر ${stats.greenPct}%</span>
+              <span class="leg-yellow">أصفر ${stats.yellowPct}%</span>
+              <span class="leg-red">أحمر ${stats.redPct}%</span>
+            `;
+          }
+        }
+
         const card = document.createElement("button");
         card.className = `cat-card ${session.category === c.key ? "active" : ""}`;
         card.innerHTML = `
           <div class="cat-card-top">
             <span class="cat-icon"><img src="${c.iconSrc}" alt="${c.label}" onerror="applyFallbackIcon(this, '${c.iconKey}')" /></span>
-            <span class="cat-count">${countInCat} سؤال</span>
+            <span class="cat-pct-pill">${hasAnswers ? `${stats.pct}%` : `${countInCat} سؤال`}</span>
           </div>
           <div class="cat-name">${c.label}</div>
-          <div class="mini-bar"><div style="width:${session.category === c.key ? pct : 0}%"></div></div>
+          <div class="tri-bar">
+            <div class="tri-seg-green" style="width:${hasAnswers ? stats.greenPct : 0}%"></div>
+            <div class="tri-seg-yellow" style="width:${hasAnswers ? stats.yellowPct : 0}%"></div>
+            <div class="tri-seg-red" style="width:${hasAnswers ? stats.redPct : 0}%"></div>
+          </div>
+          <div class="cat-color-legend">${legendHtml}</div>
         `;
         card.addEventListener("click", () => {
           if (!sourceReady) {
