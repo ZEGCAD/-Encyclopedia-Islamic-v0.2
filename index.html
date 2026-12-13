@@ -60,7 +60,7 @@
       to { transform: translateX(-50%) rotate(360deg); }
     }
 
-    /* Welcome Pop Menu */
+    /* قائمة الترحيب المنبثقة */
     .welcome-backdrop {
       position: fixed;
       inset: 0;
@@ -1135,7 +1135,7 @@
     </g>
   </svg>
 
-  <!-- Welcome Pop Menu -->
+  <!-- قائمة الترحيب المنبثقة -->
   <div class="welcome-backdrop show" id="welcomePopup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="welcome-card">
       <div class="welcome-header">
@@ -1163,19 +1163,19 @@
       </div>
 
       <div class="source-choice-box">
-        <div class="source-choice-label">اختر الكيستيونير:</div>
+        <div class="source-choice-label">اختر مجموعة الأسئلة:</div>
         <div class="source-choice-grid">
           <button type="button" class="mode-option-btn active" id="chooseQ1Btn" style="flex-direction: row; align-items: center; gap: 12px; padding: 16px;">
             <span style="width: 42px; height: 42px; border-radius: 12px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); display: grid; place-items: center; flex-shrink: 0;">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </span>
-            <span class="mode-option-title" style="font-size: 1.05rem;">الكيستيونير الأول</span>
+            <span class="mode-option-title" style="font-size: 1.05rem;">المجموعة الأولى</span>
           </button>
           <button type="button" class="mode-option-btn" id="chooseQ2Btn" style="flex-direction: row; align-items: center; gap: 12px; padding: 16px;">
             <span style="width: 42px; height: 42px; border-radius: 12px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4); display: grid; place-items: center; flex-shrink: 0;">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </span>
-            <span class="mode-option-title" style="font-size: 1.05rem;">الكيستيونير الثاني</span>
+            <span class="mode-option-title" style="font-size: 1.05rem;">المجموعة الثانية</span>
           </button>
         </div>
 
@@ -1217,7 +1217,7 @@
     </div>
   </div>
 
-  <!-- Large In-Page Pop Menu for Reference Link (No new tab/window) -->
+  <!-- نافذة منبثقة لعرض المرجع داخل الصفحة -->
   <div class="ref-modal-backdrop" id="refModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="refModalTitle">
     <div class="ref-modal-card">
       <div class="ref-modal-header">
@@ -1229,7 +1229,7 @@
         <iframe id="refIframe" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
         <div class="ref-fallback" id="refFallback">
           <strong>تعذر عرض الصفحة داخل الإطار</strong>
-          <div>قد يمنع الموقع العرض داخل إطار (Iframe) أو أن الاتصال غير متوفر في وضع أوفلاين. اضغط على «إغلاق» للرجوع مباشرة إلى الكيستيونير.</div>
+          <div>قد يمنع الموقع العرض داخل الإطار أو أن الاتصال غير متوفر في وضع عدم الاتصال. اضغط على «إغلاق» للرجوع مباشرة إلى الأسئلة.</div>
         </div>
       </div>
     </div>
@@ -1245,7 +1245,7 @@
             </div>
             <div>
               <div class="ornate-heading">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
-              <div class="ornate-sub" id="bankSizeSub">في انتظار اختيار الكيستيونير والضغط على «ابدأ»</div>
+              <div class="ornate-sub" id="bankSizeSub">في انتظار اختيار مجموعة الأسئلة والضغط على «ابدأ»</div>
             </div>
           </div>
           <div class="ornate-divider">❖ ✦ ❖</div>
@@ -1257,7 +1257,7 @@
             <span class="score-box-val" id="stageVal">المستوى 1 / 4</span>
           </div>
           <div class="score-box">
-            <span class="score-box-label">النقاط (السكور)</span>
+            <span class="score-box-label">النقاط</span>
             <span class="score-box-val" id="scoreVal">0</span>
           </div>
           <div class="score-box">
@@ -1283,7 +1283,7 @@
             <span class="tag-chip" id="overtimeBadge" style="display:none;">العداد الأحمر: 30ث</span>
           </div>
 
-          <div class="timer-ring-wrap" id="timerRingWrap" title="انقر لإيقاف/تشغيل المؤقت">
+          <div class="timer-ring-wrap" id="timerRingWrap" title="انقر لإيقاف أو تشغيل المؤقت">
             <svg viewBox="0 0 58 58">
               <circle class="timer-bg" cx="29" cy="29" r="22"></circle>
               <circle class="timer-fg" id="timerCircle" cx="29" cy="29" r="22"></circle>
@@ -1316,7 +1316,7 @@
               <div class="score-box-val" id="finalKnowledgeLevel">المستوى 1 • تأسيسي</div>
             </div>
             <div class="summary-item">
-              <div class="score-box-label">مجموع النقاط (السكور)</div>
+              <div class="score-box-label">مجموع النقاط</div>
               <div class="score-box-val" id="finalScoreVal">0</div>
             </div>
             <div class="summary-item">
@@ -1335,7 +1335,7 @@
 
       <div class="toolbar">
         <div class="action-tools">
-          <button class="tool-btn" id="changeSourceMenuBtn">📁 اختيار الكيستيونير</button>
+          <button class="tool-btn" id="changeSourceMenuBtn">📁 اختيار مجموعة الأسئلة</button>
           <button class="tool-btn" id="timerToggleBtn">⏱️ المؤقت: 30ث</button>
           <button class="tool-btn" id="soundToggleBtn">🔊 الصوت: مفعل</button>
           <button class="tool-btn" id="resetBtn">↺ حصة جديدة</button>
@@ -1541,7 +1541,6 @@
         const now = audioCtx.currentTime;
 
         if (type === "greenWarning") {
-          // Gentle rising cue during the final 5s of the green timer before switching to red countdown
           const step = Math.max(0, Math.min(4, 5 - remainingSec));
           const baseFreq = 520 + step * 55;
           const osc = audioCtx.createOscillator();
@@ -1859,13 +1858,13 @@
 
           const text = await res.text();
           const cleaned = text.replace(/^\uFEFF/, "").trim();
-          const qTitle = qKey === "q2" ? "الكيستيونير الثاني" : "الكيستيونير الأول";
+          const qTitle = qKey === "q2" ? "المجموعة الثانية" : "المجموعة الأولى";
           if (!cleaned) {
             return {
               ok: false,
               questions: [],
-              label: `${qTitle}: فارغ`,
-              message: `تعذر التحميل: ${qTitle} فارغ.`
+              label: `${qTitle}: فارغة`,
+              message: `تعذر التحميل: ${qTitle} فارغة.`
             };
           }
 
@@ -1876,7 +1875,7 @@
             return {
               ok: false,
               questions: [],
-              label: `${qTitle}: غير صالح`,
+              label: `${qTitle}: غير صالحة`,
               message: `تعذر التحميل: بيانات ${qTitle} غير صالحة.`
             };
           }
@@ -1898,15 +1897,15 @@
             message: `تم تجهيز ${qTitle} بنجاح (${normalized.length} سؤال).`
           };
         } catch (err) {
-          // Try next local path
+          // المحاولة مع المسار التالي
         }
       }
 
-      const qTitle = qKey === "q2" ? "الكيستيونير الثاني" : "الكيستيونير الأول";
+      const qTitle = qKey === "q2" ? "المجموعة الثانية" : "المجموعة الأولى";
       return {
         ok: false,
         questions: [],
-        label: `${qTitle}: غير متوفر`,
+        label: `${qTitle}: غير متوفرة`,
         message: `تعذر العثور على بيانات ${qTitle}.`
       };
     }
@@ -1916,7 +1915,7 @@
       localStorage.setItem(QUESTIONNAIRE_KEY, selectedQuestionnaire);
       syncQuestionnaireButtons();
 
-      const qDisplay = selectedQuestionnaire === "q2" ? "الكيستيونير الثاني" : "الكيستيونير الأول";
+      const qDisplay = selectedQuestionnaire === "q2" ? "المجموعة الثانية" : "المجموعة الأولى";
       setWelcomeStatus(`جاري تجهيز ${qDisplay}...`, "info");
 
       const result = await loadOfflineQuestionnaire(selectedQuestionnaire);
@@ -2133,7 +2132,7 @@
         document.getElementById("summaryCard").classList.remove("show");
         document.getElementById("questionArea").style.display = "block";
         document.getElementById("activeQuestionHeader").style.display = "flex";
-        document.getElementById("questionText").textContent = sourceErrorMessage || "إيرور: لم يتم العثور على ملف الكيستيونير.";
+        document.getElementById("questionText").textContent = sourceErrorMessage || "خطأ: لم يتم العثور على مجموعة أسئلة صالحة.";
         document.getElementById("optionsContainer").innerHTML = "";
         updateHUD();
         renderCategoryDock();
@@ -2148,7 +2147,7 @@
       document.getElementById("activeQuestionHeader").style.display = "flex";
 
       if (welcomeOpen) {
-        document.getElementById("questionText").textContent = "اختر الكيستيونير في القائمة ثم اضغط على «ابدأ».";
+        document.getElementById("questionText").textContent = "اختر مجموعة الأسئلة في القائمة ثم اضغط على «ابدأ».";
         document.getElementById("optionsContainer").innerHTML = "";
         updateHUD();
         renderCategoryDock();
@@ -2337,7 +2336,6 @@
         return;
       }
 
-      // Silent start on green countdown
       text.textContent = timeLeft;
       circle.style.strokeDashoffset = 0;
       circle.style.stroke = "#10b981";
@@ -2370,7 +2368,7 @@
 
       document.getElementById("bankSizeSub").textContent = sourceReady
         ? `عدد الأسئلة المتوفرة: ${QUESTIONS_BANK.length} سؤال • الحصة: ${TARGET_SESSION_TOTAL} سؤال`
-        : "لم يتم العثور على ملف كيستيونير صالح (إيرور)";
+        : "لم يتم العثور على مجموعة أسئلة صالحة (خطأ)";
       document.getElementById("sourceStatusLabel").textContent = sourceLabelText;
       document.getElementById("stageVal").textContent = `${cfg.label} / ${TIER_CONFIG.length}`;
       document.getElementById("scoreVal").textContent = session.score;
