@@ -577,7 +577,7 @@
       box-shadow: 0 0 18px rgba(16, 185, 129, 0.4);
     }
 
-    /* بوب أب موني لإعداد صوت القراءة العربي حسب النظام المكتشف */
+    /* بوب أب موني ديناميكي يعرض إعدادات الصوت حسب النظام المكتشف فقط */
     .voice-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1707,48 +1707,62 @@
       const ua = navigator.userAgent || "";
       const platform = navigator.platform || "";
       const maxTouch = navigator.maxTouchPoints || 0;
+      const uaDataPlatform = (navigator.userAgentData && navigator.userAgentData.platform)
+        ? String(navigator.userAgentData.platform)
+        : "";
 
-      if (/android/i.test(ua)) {
+      const combined = `${ua} ${platform} ${uaDataPlatform}`;
+
+      if (/android/i.test(combined)) {
         return {
           id: "android",
           badge: "Android",
-          summary: "تم اكتشاف نظام <strong>Android</strong> تلقائياً، ولا يوجد صوت عربي نشط حالياً للنطق.",
-          steps: `• افتح <strong>الإعدادات (Settings) &gt; النظام (System) &gt; اللغات والإدخال (Languages &amp; input) &gt; تحويل النص إلى كلام (Text-to-speech output)</strong> (أو <strong>إمكانية الوصول &gt; Text-to-speech</strong>).<br />• اختر <strong>Speech services by Google</strong> واضغط على <strong>الإعدادات (⚙) &gt; تثبيت البيانات الصوتية (Install voice data)</strong> ثم حمّل <strong>العربية (Arabic)</strong>.<br />• ملاحظة: المتصفح لا يغيّر إعدادات النظام تلقائياً، لذا بعد التثبيت ارجع هنا واضغط على <strong>إعادة فحص الصوت الآن</strong>.`
+          summary: "أنت الآن على نظام <strong>Android</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
+          steps: `• افتح <strong>الإعدادات (Settings) &gt; النظام (System) أو الإدارة العامة (General management) &gt; تحويل النص إلى كلام (Text-to-speech output)</strong>.<br />• اختر <strong>Speech services by Google</strong> ثم اضغط على <strong>الإعدادات (⚙) &gt; تثبيت البيانات الصوتية (Install voice data)</strong> وحمّل <strong>العربية (Arabic)</strong>.<br />• بعد التثبيت ارجع إلى هنا واضغط على <strong>إعادة فحص الصوت الآن</strong>.`
         };
       }
 
-      if (/iPad|iPhone|iPod/i.test(ua) || (/Mac/i.test(platform) && maxTouch > 1)) {
+      if (/iPad|iPhone|iPod/i.test(ua) || (/Mac/i.test(combined) && maxTouch > 1)) {
         return {
           id: "ios",
           badge: "iOS / iPadOS",
-          summary: "تم اكتشاف نظام <strong>iOS / iPadOS</strong> تلقائياً، ولا يوجد صوت عربي نشط حالياً للنطق.",
+          summary: "أنت الآن على نظام <strong>iOS / iPadOS</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
           steps: `• افتح <strong>الإعدادات (Settings) &gt; تسهيلات الاستخدام (Accessibility) &gt; المحتوى المنطوق (Spoken Content) &gt; الأصوات (Voices)</strong>.<br />• اختر <strong>العربية (Arabic)</strong> وحمّل صوتاً عربياً متوفراً.<br />• بعد التحميل ارجع إلى هنا واضغط على <strong>إعادة فحص الصوت الآن</strong>.`
         };
       }
 
-      if (/Win/i.test(ua) || /Win/i.test(platform)) {
-        return {
-          id: "windows",
-          badge: "Windows",
-          summary: "تم اكتشاف نظام <strong>Windows</strong> تلقائياً، ولا يوجد صوت عربي نشط حالياً للنطق.",
-          steps: `• افتح <strong>Settings &gt; Time &amp; language &gt; Speech</strong> وأضف صوتاً عربياً (مثل <strong>Arabic (Saudi Arabia) - Naayf</strong> أو <strong>Hoda</strong>).<br />• أو شغّل الصفحة في متصفح <strong>Microsoft Edge</strong> حيث تتوفر أصوات <strong>Microsoft Hoda / Naayf</strong> غالباً.<br />• بعد التفعيل ارجع هنا واضغط على <strong>إعادة فحص الصوت الآن</strong>.`
-        };
-      }
-
-      if (/Mac/i.test(ua) || /Mac/i.test(platform)) {
+      if (/Macintosh|Mac OS X/i.test(ua) && maxTouch <= 1) {
         return {
           id: "macos",
           badge: "macOS",
-          summary: "تم اكتشاف نظام <strong>macOS</strong> تلقائياً، ولا يوجد صوت عربي نشط حالياً للنطق.",
+          summary: "أنت الآن على نظام <strong>macOS</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
           steps: `• افتح <strong>System Settings &gt; Accessibility &gt; Spoken Content &gt; System Voice</strong>.<br />• افتح قائمة الأصوات واختر <strong>Manage Voices...</strong> ثم حمّل صوتاً باللغة <strong>العربية (Arabic)</strong>.<br />• بعد التحميل ارجع إلى هنا واضغط على <strong>إعادة فحص الصوت الآن</strong>.`
+        };
+      }
+
+      if (/Windows/i.test(combined) && !/android/i.test(combined)) {
+        return {
+          id: "windows",
+          badge: "Windows",
+          summary: "أنت الآن على نظام <strong>Windows</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
+          steps: `• افتح <strong>Settings &gt; Time &amp; language &gt; Speech</strong> وأضف صوتاً عربياً (مثل <strong>Arabic</strong>).<br />• أو شغّل الصفحة في متصفح <strong>Microsoft Edge</strong> حيث تتوفر أصوات النطق العربية غالباً.<br />• بعد التفعيل ارجع إلى هنا واضغط على <strong>إعادة فحص الصوت الآن</strong>.`
+        };
+      }
+
+      if (/Linux|X11/i.test(combined) && !/android/i.test(combined)) {
+        return {
+          id: "linux",
+          badge: "Linux",
+          summary: "أنت الآن على نظام <strong>Linux</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
+          steps: `• ثبّت محرك نطق يدعم العربية مثل <strong>espeak-ng</strong> مع حزمة اللغة العربية (<strong>ar</strong>) في النظام.<br />• بعد التثبيت أعد تشغيل المتصفح أو اضغط على <strong>إعادة فحص الصوت الآن</strong>.`
         };
       }
 
       return {
         id: "other",
-        badge: "Web / Linux",
-        summary: "تم اكتشاف بيئة <strong>Web / Linux</strong> تلقائياً، ولا يوجد صوت عربي نشط حالياً للنطق.",
-        steps: `• تأكد من تثبيت محرك نطق يدعم العربية مثل <strong>eSpeak NG</strong> أو <strong>Speech Dispatcher</strong> مع حزمة <strong>ar</strong> في النظام، أو جرّب متصفحاً يدعم أصوات النطق العربية.<br />• بعد التثبيت ارجع هنا واضغط على <strong>إعادة فحص الصوت الآن</strong>.`
+        badge: "Other OS",
+        summary: "تم اكتشاف نظام تشغيل آخر، ولم يتم العثور على صوت عربي نشط حالياً.",
+        steps: `• تأكد من تفعيل محرك تحويل النص إلى كلام (<strong>Text-to-Speech</strong>) وتثبيت حزمة اللغة العربية في إعدادات نظامك.<br />• بعد التفعيل اضغط على <strong>إعادة فحص الصوت الآن</strong>.`
       };
     }
 
@@ -1819,6 +1833,7 @@
       const q = session.currentQuestion;
       if (!q || !q.q) return;
 
+      window.speechSynthesis.getVoices();
       const arVoice = findArabicVoice();
       if (!arVoice) {
         if (openModalIfMissing) openVoiceSetupModal();
@@ -1851,6 +1866,9 @@
       if (typeof window.speechSynthesis.addEventListener === "function") {
         window.speechSynthesis.addEventListener("voiceschanged", () => {
           window.speechSynthesis.getVoices();
+          if (document.getElementById("voiceSetupModal").classList.contains("open") && findArabicVoice()) {
+            closeVoiceSetupModal();
+          }
         });
       }
     }
