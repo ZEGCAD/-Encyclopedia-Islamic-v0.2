@@ -885,6 +885,55 @@
       padding: 12px 14px;
     }
 
+    .topics-breakdown-section {
+      margin: 16px 0 20px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .topics-breakdown-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #6ee7b7;
+      margin-bottom: 12px;
+    }
+
+    .topics-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .topic-level-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .topic-level-name {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .topic-level-badge {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fcd34d;
+    }
+
+    .topic-level-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1158,7 +1207,7 @@
       <div class="welcome-block goal">
         <div class="welcome-block-title">✦ ما هو هدفه؟</div>
         <div class="welcome-block-text">
-          تقييم مستواك المعرفي تدريجياً عبر أربعة مستويات متصاعدة (20 سؤالاً في الحصة)، وتنشيط الذاكرة وتقليل تكرار الأسئلة عبر الجلسات، وتقديم فائدة علمية دقيقة في كل محطة مع متابعة النقاط والسرعة والنسبة المئوية.
+          تقييم مستواك المعرفي تدريجياً عبر أربعة مستويات متصاعدة (20 سؤالاً في الحصة)، وتنشيط الذاكرة وتقليل تكرار الأسئلة عبر الجلسات، وتقديم فائدة علمية دقيقة في كل محطة مع متابعة النقاط والتأنّي في القراءة والنسبة المئوية.
         </div>
       </div>
 
@@ -1325,6 +1374,11 @@
             </div>
           </div>
 
+          <div class="topics-breakdown-section">
+            <div class="topics-breakdown-title">📊 مستواك ونسبتك في كل محور حسب الأسئلة المجاب عليها</div>
+            <div class="topics-breakdown-grid" id="topicsBreakdownGrid"></div>
+          </div>
+
           <button class="btn-primary-glow" id="restartSessionBtn">بدء حصة جديدة من المستوى 1 ↻</button>
         </section>
       </main>
@@ -1395,6 +1449,14 @@
 
     const TARGET_SESSION_TOTAL = TIER_CONFIG.reduce((sum, c) => sum + c.count, 0);
 
+    const CORE_TOPICS = [
+      "العقيدة والتوحيد",
+      "العبادات والفقه",
+      "القرآن وعلومه",
+      "السيرة النبوية",
+      "التاريخ الإسلامي"
+    ];
+
     const CATEGORIES_META = [
       { key: "الكل", label: "جميع المحاور", iconSrc: "/app-icon.png", iconKey: "app" },
       { key: "العقيدة والتوحيد", label: "العقيدة والتوحيد", iconSrc: "/aqeedah.png", iconKey: "aqeedah" },
@@ -1447,9 +1509,11 @@
     const LEGACY_SEEN_KEY = "mishkat_seen_json_v1";
     const GREEN_TIME = 30;
     const RED_TIME = 30;
+    const MIN_THINK_SECONDS = 5;
     let timerPhase = "green";
     let timeLeft = GREEN_TIME;
     let redElapsedSec = 0;
+    let questionShownAt = 0;
     let timerInterval = null;
     let seenMap = {};
     let isAdvancingQuestion = false;
@@ -2206,29 +2270,115 @@
 
       session.currentQuestion = session.queues[session.tierIndex][session.qInTierIndex];
       session.answeredCurrent = false;
+      questionShownAt = Date.now();
       markQuestionAsSeen(session.currentQuestion.id);
       renderQuestionUI();
     }
 
-    function computeSessionPercentage() {
-      if (!session.answeredRecords.length) return 0;
-      let sum = 0;
-      session.answeredRecords.forEach(r => {
-        if (r.ok) {
-          const speedFactor = Math.max(0.25, 1 - (r.overtimeSec || 0) * 0.04);
-          sum += speedFactor;
-        } else {
-          sum -= 0.35;
-        }
-      });
-      return Math.max(0, Math.min(100, Math.round((sum / session.answeredRecords.length) * 100)));
+    function getElapsedResponseSeconds() {
+      if (!questionShownAt) return MIN_THINK_SECONDS;
+      return Math.max(0.1, Number(((Date.now() - questionShownAt) / 1000).toFixed(1)));
     }
 
-    function evaluateKnowledgeLevel(pct, highestCompletedTier) {
+    function computeRecordsMetrics(records) {
+      if (!records || !records.length) {
+        return {
+          pct: 0,
+          highestTier: 1,
+          rushedCount: 0,
+          rushedRatio: 0,
+          avgResponseSec: 0
+        };
+      }
+
+      let sum = 0;
+      let rushedCount = 0;
+      let totalSec = 0;
+      let highestTier = 1;
+
+      records.forEach(r => {
+        const respSec = typeof r.responseSec === "number" ? r.responseSec : MIN_THINK_SECONDS;
+        const isRushed = respSec < MIN_THINK_SECONDS;
+        totalSec += respSec;
+        if (isRushed) rushedCount += 1;
+
+        if (r.ok) {
+          const speedFactor = Math.max(0.25, 1 - (r.overtimeSec || 0) * 0.04);
+          const rushPenalty = isRushed ? 0.65 : 1;
+          sum += speedFactor * rushPenalty;
+          if (!isRushed) {
+            highestTier = Math.max(highestTier, r.tier || 1);
+          }
+        } else {
+          sum -= isRushed ? 0.55 : 0.35;
+        }
+      });
+
+      const rushedRatio = rushedCount / records.length;
+      const rushFactor = 1 - rushedRatio * 0.25;
+      const rawPct = Math.round(((sum / records.length) * 100) * rushFactor);
+      const pct = Math.max(0, Math.min(100, rawPct));
+
+      return {
+        pct,
+        highestTier,
+        rushedCount,
+        rushedRatio,
+        avgResponseSec: Number((totalSec / records.length).toFixed(1))
+      };
+    }
+
+    function computeSessionPercentage() {
+      return computeRecordsMetrics(session.answeredRecords).pct;
+    }
+
+    function evaluateKnowledgeLevel(pct, highestCompletedTier, rushedRatio = 0) {
+      if (rushedRatio >= 0.5) {
+        return "المستوى 1 • متسرع (يحتاج تمهّلاً وتأنّياً)";
+      }
       if (pct >= 85 && highestCompletedTier >= 4) return "المستوى 4 • راسخ ومتقن";
       if (pct >= 70 && highestCompletedTier >= 3) return "المستوى 3 • متقدم ومتمكن";
       if (pct >= 50 && highestCompletedTier >= 2) return "المستوى 2 • متوسط ومستوعب";
       return "المستوى 1 • تأسيسي (يحتاج مراجعة)";
+    }
+
+    function renderTopicsBreakdown() {
+      const grid = document.getElementById("topicsBreakdownGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      const extraTopics = session.answeredRecords
+        .map(r => r.category)
+        .filter(cat => cat && !CORE_TOPICS.includes(cat));
+      const uniqueExtra = [...new Set(extraTopics)];
+      const topicsToShow = [...CORE_TOPICS, ...uniqueExtra];
+
+      topicsToShow.forEach(topicName => {
+        const topicRecords = session.answeredRecords.filter(r => r.category === topicName);
+        const card = document.createElement("div");
+        card.className = "topic-level-card";
+
+        if (!topicRecords.length) {
+          card.innerHTML = `
+            <div class="topic-level-name">${topicName}</div>
+            <div class="topic-level-badge" style="color: var(--muted);">لم تُجب أسئلة في هذا المحور</div>
+            <div class="topic-level-meta">النسبة: — • الأسئلة المجاب عليها: 0</div>
+          `;
+        } else {
+          const metrics = computeRecordsMetrics(topicRecords);
+          const correctCount = topicRecords.filter(r => r.ok).length;
+          const levelLabel = evaluateKnowledgeLevel(metrics.pct, metrics.highestTier, metrics.rushedRatio);
+          const rushNote = metrics.rushedCount > 0 ? ` • تسرّع: ${metrics.rushedCount}` : "";
+
+          card.innerHTML = `
+            <div class="topic-level-name">${topicName}</div>
+            <div class="topic-level-badge">${levelLabel} • ${metrics.pct}%</div>
+            <div class="topic-level-meta">صحيح: ${correctCount} من ${topicRecords.length} • متوسط الوقت: ${metrics.avgResponseSec}ث${rushNote}</div>
+          `;
+        }
+
+        grid.appendChild(card);
+      });
     }
 
     function stopTimer() {
@@ -2247,6 +2397,7 @@
       const cfg = TIER_CONFIG[session.tierIndex];
       if (!q || !cfg) return;
 
+      const responseSec = getElapsedResponseSeconds();
       const correctAnswerText = q.options[q.answerIndex];
       const optsBox = document.getElementById("optionsContainer");
       if (optsBox) {
@@ -2256,7 +2407,13 @@
         });
       }
 
-      session.answeredRecords.push({ ok: false, overtimeSec: RED_TIME, tier: cfg.tier });
+      session.answeredRecords.push({
+        ok: false,
+        overtimeSec: RED_TIME,
+        tier: cfg.tier,
+        category: q.category,
+        responseSec
+      });
       session.score = Math.max(0, session.score - 5);
       session.streak = 0;
       updateHUD();
@@ -2455,6 +2612,8 @@
           if (session.answeredCurrent) return;
           session.answeredCurrent = true;
           const delayUsed = timerPhase === "red" ? redElapsedSec : 0;
+          const responseSec = getElapsedResponseSeconds();
+          const isRushed = responseSec < MIN_THINK_SECONDS;
           stopTimer();
 
           optsBox.querySelectorAll(".choice-tile").forEach((b, i) => {
@@ -2463,28 +2622,36 @@
             else if (b === btn && !opt.isCorrect) b.classList.add("wrong");
           });
 
-          session.answeredRecords.push({ ok: opt.isCorrect, overtimeSec: delayUsed, tier: cfg.tier });
+          session.answeredRecords.push({
+            ok: opt.isCorrect,
+            overtimeSec: delayUsed,
+            tier: cfg.tier,
+            category: q.category,
+            responseSec
+          });
 
           if (opt.isCorrect) {
-            const pts = Math.max(2, (cfg.tier * 5) - delayUsed);
+            const basePts = Math.max(2, (cfg.tier * 5) - delayUsed);
+            const pts = isRushed ? Math.max(1, Math.round(basePts * 0.65)) : basePts;
             session.score += pts;
-            session.streak += 1;
+            session.streak = isRushed ? 0 : (session.streak + 1);
             spawnCelebration("#10b981");
             updateHUD();
             renderCategoryDock();
-            openResultPopup(
-              true,
-              correctAnswerText,
-              q.note,
-              delayUsed > 0 ? `+${pts} نقاط (العداد الأحمر +${delayUsed}ث)` : `+${pts} نقاط في الوقت`,
-              q.link
-            );
+            const statusParts = [`+${pts} نقاط`];
+            if (delayUsed > 0) statusParts.push(`العداد الأحمر +${delayUsed}ث`);
+            if (isRushed) statusParts.push(`إجابة سريعة جداً (${responseSec}ث) • تمهّل في القراءة`);
+            openResultPopup(true, correctAnswerText, q.note, statusParts.join(" • "), q.link);
           } else {
-            session.score = Math.max(0, session.score - 5);
+            const penalty = isRushed ? 7 : 5;
+            session.score = Math.max(0, session.score - penalty);
             session.streak = 0;
             updateHUD();
             renderCategoryDock();
-            openResultPopup(false, correctAnswerText, q.note, "-5 نقاط", q.link);
+            const wrongStatus = isRushed
+              ? `-${penalty} نقاط • إجابة سريعة جداً (${responseSec}ث) دون تمهّل`
+              : `-${penalty} نقاط`;
+            openResultPopup(false, correctAnswerText, q.note, wrongStatus, q.link);
           }
         });
         optsBox.appendChild(btn);
@@ -2500,9 +2667,9 @@
       hideResultPopup(false);
       isAdvancingQuestion = false;
       session.finished = true;
-      const pct = computeSessionPercentage();
-      const highestTier = session.answeredRecords.reduce((maxT, r) => (r.ok ? Math.max(maxT, r.tier) : maxT), 1);
-      const levelLabel = evaluateKnowledgeLevel(pct, highestTier);
+
+      const metrics = computeRecordsMetrics(session.answeredRecords);
+      const levelLabel = evaluateKnowledgeLevel(metrics.pct, metrics.highestTier, metrics.rushedRatio);
 
       document.getElementById("questionArea").style.display = "none";
       document.getElementById("activeQuestionHeader").style.display = "none";
@@ -2510,13 +2677,19 @@
       const sumCard = document.getElementById("summaryCard");
       sumCard.classList.add("show");
 
-      document.getElementById("finalPctVal").textContent = `${pct}%`;
+      document.getElementById("finalPctVal").textContent = `${metrics.pct}%`;
       document.getElementById("finalKnowledgeLevel").textContent = levelLabel;
       document.getElementById("finalScoreVal").textContent = session.score;
       document.getElementById("finalAnsweredVal").textContent = `${session.answeredRecords.length} / ${TARGET_SESSION_TOTAL}`;
 
+      const rushMessage = metrics.rushedCount > 0
+        ? ` لوحظ أنك أجبت على ${metrics.rushedCount} سؤالاً في أقل من ${MIN_THINK_SECONDS} ثوانٍ (بمتوسط ${metrics.avgResponseSec}ث للسؤال)، لذا يُنصح بالتمهّل وقراءة السؤال والخيارات بتأنٍّ حتى يظهر مستواك الحقيقي بدقة.`
+        : ` كما أظهرت تأنّياً مناسباً في القراءة والتفكير بمتوسط ${metrics.avgResponseSec} ثانية لكل سؤال.`;
+
       document.getElementById("summaryNarrative").textContent =
-        `لقد أنهيت الحصة (${session.answeredRecords.length}/${TARGET_SESSION_TOTAL}) بنسبة ${pct}% ومجموع ${session.score} نقطة، وبناءً على دقتك وسرعتك في الإجابة عبر المستويات، فإن المستوى المعرفي الذي وصلت إليه هو: ${levelLabel}.`;
+        `لقد أنهيت الحصة (${session.answeredRecords.length}/${TARGET_SESSION_TOTAL}) بنسبة ${metrics.pct}% ومجموع ${session.score} نقطة، وبناءً على دقتك وتأنّيك في الإجابة عبر المستويات، فإن المستوى المعرفي الذي وصلت إليه هو: ${levelLabel}.${rushMessage}`;
+
+      renderTopicsBreakdown();
 
       spawnCelebration("#f59e0b");
       playTone("good");
