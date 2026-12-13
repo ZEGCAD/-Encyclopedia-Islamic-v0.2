@@ -10,7 +10,6 @@
     :root {
       --bg: #000000;
       --panel: rgba(11, 15, 23, 0.84);
-      --panel-2: rgba(18, 24, 36, 0.92);
       --border: rgba(255, 255, 255, 0.1);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -60,7 +59,6 @@
       to { transform: translateX(-50%) rotate(360deg); }
     }
 
-    /* قائمة الترحيب المنبثقة */
     .welcome-backdrop {
       position: fixed;
       inset: 0;
@@ -155,14 +153,9 @@
       font-weight: 800;
       color: #6ee7b7;
       margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .welcome-block.goal .welcome-block-title {
-      color: #fcd34d;
-    }
+    .welcome-block.goal .welcome-block-title { color: #fcd34d; }
 
     .welcome-block-text {
       font-size: 0.95rem;
@@ -230,7 +223,6 @@
       color: #fff;
     }
 
-    /* شريط المحاور داخل مجموعة الأطفال */
     .kids-axes-panel {
       display: none;
       background: rgba(56, 189, 248, 0.06);
@@ -241,9 +233,7 @@
       gap: 10px;
     }
 
-    .kids-axes-panel.show {
-      display: flex;
-    }
+    .kids-axes-panel.show { display: flex; }
 
     .kids-axes-header {
       display: flex;
@@ -253,32 +243,32 @@
       font-size: 0.86rem;
       font-weight: 800;
       color: #7dd3fc;
+      flex-wrap: wrap;
     }
 
     .kids-axes-list {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 8px;
     }
 
     .kids-axis-chip {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #e2e8f0;
-      padding: 7px 12px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
       cursor: pointer;
+      text-align: right;
       transition: 0.18s ease;
     }
 
-    .kids-axis-chip:hover {
-      border-color: rgba(56, 189, 248, 0.5);
-    }
+    .kids-axis-chip:hover { border-color: rgba(56, 189, 248, 0.55); }
 
     .kids-axis-chip.active {
-      background: rgba(56, 189, 248, 0.22);
+      background: rgba(56, 189, 248, 0.24);
       border-color: var(--cyan);
       color: #e0f2fe;
     }
@@ -291,11 +281,10 @@
       font-weight: 700;
       line-height: 1.6;
       white-space: pre-line;
+      word-break: break-word;
     }
 
-    .source-status-banner.show {
-      display: block;
-    }
+    .source-status-banner.show { display: block; }
 
     .source-status-banner.error {
       background: rgba(244, 63, 94, 0.15);
@@ -329,10 +318,7 @@
       color: #cbd5e1;
     }
 
-    .welcome-creator-label {
-      color: #7dd3fc;
-      font-weight: 800;
-    }
+    .welcome-creator-label { color: #7dd3fc; font-weight: 800; }
 
     .welcome-creator-email {
       direction: ltr;
@@ -394,17 +380,8 @@
       gap: 2px;
     }
 
-    .score-box-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .score-box-val {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #fff;
-    }
+    .score-box-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .score-box-val { font-size: 1.15rem; font-weight: 900; color: #fff; }
 
     .pct-bar-wrap {
       height: 5px;
@@ -434,11 +411,7 @@
       gap: 12px;
     }
 
-    .ornate-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .ornate-title-wrap { display: flex; align-items: center; gap: 12px; }
 
     .ornate-arabesque {
       width: 44px;
@@ -460,10 +433,7 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .ornate-sub {
-      font-size: 0.77rem;
-      color: var(--muted);
-    }
+    .ornate-sub { font-size: 0.77rem; color: var(--muted); }
 
     .ornate-divider {
       font-size: 0.85rem;
@@ -473,22 +443,17 @@
       white-space: nowrap;
     }
 
-    .arena-wrapper {
-      perspective: 1200px;
-    }
+    .arena-wrapper { perspective: 1200px; }
 
     .arena-card {
       background: linear-gradient(165deg, rgba(16, 22, 34, 0.94), rgba(7, 10, 16, 0.98));
       backdrop-filter: blur(24px);
       border: 1px solid rgba(255, 255, 255, 0.13);
       border-radius: 28px;
-      padding: 22px 24px 22px;
+      padding: 22px 24px;
       position: relative;
       overflow: hidden;
-      box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.88),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      transition: transform 0.18s ease-out, border-color 0.25s ease;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     .arena-header {
@@ -499,12 +464,7 @@
       margin-bottom: 16px;
     }
 
-    .arena-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .arena-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .tag-chip {
       padding: 5px 12px;
@@ -534,21 +494,8 @@
       color: #fda4af;
     }
 
-    .chip-icon {
-      width: 16px;
-      height: 16px;
-      display: inline-grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .chip-icon img,
-    .chip-icon svg {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
+    .chip-icon { width: 16px; height: 16px; display: inline-grid; place-items: center; flex-shrink: 0; }
+    .chip-icon img, .chip-icon svg { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .timer-ring-wrap {
       position: relative;
@@ -560,18 +507,8 @@
       flex-shrink: 0;
     }
 
-    .timer-ring-wrap svg {
-      transform: rotate(-90deg);
-      width: 58px;
-      height: 58px;
-    }
-
-    .timer-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.08);
-      stroke-width: 4;
-    }
-
+    .timer-ring-wrap svg { transform: rotate(-90deg); width: 58px; height: 58px; }
+    .timer-bg { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 4; }
     .timer-fg {
       fill: none;
       stroke: var(--emerald);
@@ -582,17 +519,8 @@
       transition: stroke-dashoffset 0.9s linear, stroke 0.3s;
     }
 
-    .timer-text {
-      position: absolute;
-      font-size: 0.84rem;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .timer-text.red-overtime {
-      color: #ff4d6d;
-      text-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
-    }
+    .timer-text { position: absolute; font-size: 0.84rem; font-weight: 900; color: #fff; }
+    .timer-text.red-overtime { color: #ff4d6d; text-shadow: 0 0 10px rgba(244, 63, 94, 0.7); }
 
     .question-row {
       display: flex;
@@ -625,11 +553,7 @@
       transition: all 0.2s ease;
     }
 
-    .speak-q-btn:hover {
-      background: rgba(56, 189, 248, 0.25);
-      transform: scale(1.05);
-    }
-
+    .speak-q-btn:hover { background: rgba(56, 189, 248, 0.25); transform: scale(1.05); }
     .speak-q-btn.speaking {
       background: rgba(16, 185, 129, 0.28);
       border-color: var(--emerald);
@@ -648,10 +572,7 @@
       justify-content: center;
       padding: 14px;
     }
-
-    .voice-modal-backdrop.open {
-      display: flex;
-    }
+    .voice-modal-backdrop.open { display: flex; }
 
     .voice-modal-card {
       width: 100%;
@@ -664,7 +585,6 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      animation: welcomePopIn 0.24s ease;
     }
 
     .voice-modal-title {
@@ -689,12 +609,7 @@
       unicode-bidi: isolate;
     }
 
-    .voice-modal-body {
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      line-height: 1.75;
-    }
-
+    .voice-modal-body { font-size: 0.9rem; color: #e2e8f0; line-height: 1.75; }
     .voice-modal-steps {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -704,24 +619,10 @@
       color: #cbd5e1;
       line-height: 1.8;
     }
+    .voice-modal-steps strong { color: #6ee7b7; }
+    .voice-modal-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
 
-    .voice-modal-steps strong {
-      color: #6ee7b7;
-    }
-
-    .voice-modal-actions {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 4px;
-      flex-wrap: wrap;
-    }
-
-    .choices-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
+    .choices-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 
     .choice-tile {
       width: 100%;
@@ -769,22 +670,14 @@
       color: #a7f3d0;
       box-shadow: 0 0 28px rgba(16, 185, 129, 0.25);
     }
-    .choice-tile.correct .choice-badge {
-      background: var(--emerald);
-      color: #021810;
-      border-color: var(--emerald);
-    }
+    .choice-tile.correct .choice-badge { background: var(--emerald); color: #021810; border-color: var(--emerald); }
 
     .choice-tile.wrong {
       background: linear-gradient(90deg, rgba(244, 63, 94, 0.28), rgba(244, 63, 94, 0.08));
       border-color: var(--rose);
       color: #fecdd3;
     }
-    .choice-tile.wrong .choice-badge {
-      background: var(--rose);
-      color: #fff;
-      border-color: var(--rose);
-    }
+    .choice-tile.wrong .choice-badge { background: var(--rose); color: #fff; border-color: var(--rose); }
 
     .btn-primary-glow {
       background: linear-gradient(135deg, #10b981, #059669);
@@ -798,10 +691,7 @@
       box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
       transition: 0.2s;
     }
-    .btn-primary-glow:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.45);
-    }
+    .btn-primary-glow:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.45); }
 
     .result-popup-backdrop {
       position: fixed;
@@ -816,20 +706,13 @@
       pointer-events: none;
       transition: background 0.3s ease, backdrop-filter 0.3s ease;
     }
-
     .result-popup-backdrop.show {
       display: flex;
       pointer-events: auto;
       background: rgba(0, 0, 0, 0.86);
       backdrop-filter: blur(12px);
     }
-
-    .result-popup-backdrop.closing {
-      display: flex;
-      pointer-events: none;
-      background: rgba(0, 0, 0, 0);
-      backdrop-filter: blur(0px);
-    }
+    .result-popup-backdrop.closing { display: flex; pointer-events: none; background: rgba(0, 0, 0, 0); backdrop-filter: blur(0px); }
 
     .result-popup-card {
       width: 100%;
@@ -848,45 +731,30 @@
       gap: 16px;
       transform: scale(0.16);
       opacity: 0;
-      transform-origin: center center;
     }
 
-    .result-popup-backdrop.show.mode-good .result-popup-card {
-      animation: popupGoodOpen 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .result-popup-backdrop.show.mode-bad .result-popup-card {
-      animation: popupBadOpen 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .result-popup-backdrop.closing.mode-good .result-popup-card {
-      animation: popupGoodClose 0.32s cubic-bezier(0.7, 0, 0.84, 0) forwards;
-    }
-
-    .result-popup-backdrop.closing.mode-bad .result-popup-card {
-      animation: popupBadClose 0.34s cubic-bezier(0.7, 0, 0.84, 0) forwards;
-    }
+    .result-popup-backdrop.show.mode-good .result-popup-card { animation: popupGoodOpen 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .result-popup-backdrop.show.mode-bad .result-popup-card { animation: popupBadOpen 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .result-popup-backdrop.closing.mode-good .result-popup-card { animation: popupGoodClose 0.32s cubic-bezier(0.7, 0, 0.84, 0) forwards; }
+    .result-popup-backdrop.closing.mode-bad .result-popup-card { animation: popupBadClose 0.34s cubic-bezier(0.7, 0, 0.84, 0) forwards; }
 
     @keyframes popupGoodOpen {
       0% { opacity: 0; transform: scale(0.16); border-radius: 999px; }
       65% { opacity: 1; transform: scale(1.02); border-radius: 30px; }
       100% { opacity: 1; transform: scale(1); border-radius: 28px; }
     }
-
     @keyframes popupBadOpen {
-      0% { opacity: 0; transform: scale(0.16) rotate(-2deg); border-radius: 999px; box-shadow: 0 0 0 rgba(244, 63, 94, 0); }
-      45% { opacity: 1; transform: scale(1.02) translateX(-10px); border-radius: 30px; box-shadow: 0 0 45px rgba(244, 63, 94, 0.45); }
+      0% { opacity: 0; transform: scale(0.16) rotate(-2deg); border-radius: 999px; }
+      45% { opacity: 1; transform: scale(1.02) translateX(-10px); border-radius: 30px; }
       62% { transform: scale(1) translateX(10px); }
       78% { transform: scale(1) translateX(-6px); }
-      100% { opacity: 1; transform: scale(1) translateX(0); border-radius: 28px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92); }
+      100% { opacity: 1; transform: scale(1) translateX(0); border-radius: 28px; }
     }
-
     @keyframes popupGoodClose {
       0% { opacity: 1; transform: scale(1); border-radius: 28px; }
       55% { opacity: 0.9; transform: scale(0.5); border-radius: 60px; }
       100% { opacity: 0; transform: scale(0.06); border-radius: 999px; }
     }
-
     @keyframes popupBadClose {
       0% { opacity: 1; transform: scale(1) translateX(0); border-radius: 28px; }
       30% { opacity: 0.95; transform: scale(0.85) translateX(-8px); }
@@ -896,7 +764,6 @@
 
     .result-popup-card.good { border-color: rgba(16, 185, 129, 0.65); }
     .result-popup-card.bad { border-color: rgba(244, 63, 94, 0.72); }
-
     .popup-status-title { font-size: 1.4rem; font-weight: 900; }
     .popup-status-title.good { color: #6ee7b7; }
     .popup-status-title.bad { color: #fda4af; }
@@ -931,10 +798,7 @@
       cursor: pointer;
       font-size: 0.88rem;
     }
-
-    .popup-ref-btn.show {
-      display: inline-block;
-    }
+    .popup-ref-btn.show { display: inline-block; }
 
     .ref-modal-backdrop {
       position: fixed;
@@ -947,10 +811,7 @@
       justify-content: center;
       padding: 14px;
     }
-
-    .ref-modal-backdrop.open {
-      display: flex;
-    }
+    .ref-modal-backdrop.open { display: flex; }
 
     .ref-modal-card {
       width: 100%;
@@ -962,7 +823,6 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95);
     }
 
     .ref-modal-header {
@@ -975,12 +835,7 @@
       gap: 12px;
     }
 
-    .ref-modal-title {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #f8fafc;
-    }
-
+    .ref-modal-title { font-size: 1rem; font-weight: 900; color: #f8fafc; }
     .ref-url-bar {
       padding: 8px 18px;
       background: rgba(2, 6, 23, 0.85);
@@ -992,20 +847,8 @@
       word-break: break-all;
     }
 
-    .ref-frame-wrap {
-      flex: 1;
-      position: relative;
-      background: #090d16;
-      overflow: hidden;
-    }
-
-    #refIframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #ffffff;
-    }
-
+    .ref-frame-wrap { flex: 1; position: relative; background: #090d16; overflow: hidden; }
+    #refIframe { width: 100%; height: 100%; border: 0; background: #ffffff; }
     .ref-fallback {
       display: none;
       margin: 18px;
@@ -1016,10 +859,7 @@
       color: #fef3c7;
       line-height: 1.7;
     }
-
-    .ref-fallback.show {
-      display: block;
-    }
+    .ref-fallback.show { display: block; }
 
     .popup-actions {
       display: flex;
@@ -1062,12 +902,7 @@
       padding: 16px;
     }
 
-    .topics-breakdown-title {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #6ee7b7;
-      margin-bottom: 12px;
-    }
+    .topics-breakdown-title { font-size: 1rem; font-weight: 900; color: #6ee7b7; margin-bottom: 12px; }
 
     .topics-breakdown-grid {
       display: grid;
@@ -1085,23 +920,9 @@
       gap: 6px;
     }
 
-    .topic-level-name {
-      font-size: 0.96rem;
-      font-weight: 900;
-      color: #f8fafc;
-    }
-
-    .topic-level-badge {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: #fcd34d;
-    }
-
-    .topic-level-meta {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      line-height: 1.55;
-    }
+    .topic-level-name { font-size: 0.96rem; font-weight: 900; color: #f8fafc; }
+    .topic-level-badge { font-size: 0.88rem; font-weight: 800; color: #fcd34d; }
+    .topic-level-meta { font-size: 0.8rem; color: #cbd5e1; line-height: 1.55; }
 
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -1130,10 +951,7 @@
       cursor: pointer;
       transition: 0.2s;
     }
-    .tool-btn:hover {
-      border-color: rgba(255, 255, 255, 0.28);
-      transform: translateY(-1px);
-    }
+    .tool-btn:hover { border-color: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
 
     .tool-btn.active-bank {
       background: rgba(16, 185, 129, 0.16);
@@ -1147,32 +965,10 @@
       color: #bae6fd;
     }
 
-    .settings-section {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding-top: 8px;
-    }
-
-    .section-divider-label {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .action-tools {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .settings-section { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+    .section-divider-label { font-size: 0.85rem; font-weight: 800; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .action-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .cat-dock {
       display: grid;
@@ -1196,25 +992,14 @@
       gap: 6px;
       min-width: 145px;
     }
-
-    .cat-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
+    .cat-card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.25); }
     .cat-card.active {
       background: linear-gradient(145deg, rgba(16, 185, 129, 0.2), rgba(11, 15, 23, 0.92));
       border-color: var(--emerald);
       box-shadow: 0 8px 25px rgba(16, 185, 129, 0.18);
     }
 
-    .cat-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .cat-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .cat-icon {
       width: 26px;
       height: 26px;
@@ -1225,14 +1010,7 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-
-    .cat-icon img,
-    .cat-icon svg {
-      width: 17px;
-      height: 17px;
-      object-fit: contain;
-      display: block;
-    }
+    .cat-icon img, .cat-icon svg { width: 17px; height: 17px; object-fit: contain; display: block; }
 
     .cat-pct-pill {
       font-size: 0.78rem;
@@ -1262,7 +1040,6 @@
       display: flex;
       width: 100%;
     }
-
     .tri-seg-green { height: 100%; background: #10b981; transition: width 0.3s ease; }
     .tri-seg-yellow { height: 100%; background: #f59e0b; transition: width 0.3s ease; }
     .tri-seg-red { height: 100%; background: #f43f5e; transition: width 0.3s ease; }
@@ -1295,7 +1072,6 @@
     }
 
     .logo-wrap { display: flex; align-items: center; gap: 12px; }
-
     .logo-emblem {
       width: 46px;
       height: 46px;
@@ -1307,10 +1083,7 @@
       overflow: hidden;
     }
 
-    .logo-emblem img,
-    .logo-emblem svg,
-    .ornate-arabesque img,
-    .ornate-arabesque svg {
+    .logo-emblem img, .logo-emblem svg, .ornate-arabesque img, .ornate-arabesque svg {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -1324,9 +1097,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
     .logo-sub { font-size: 0.78rem; color: var(--muted); }
-
     .hud-pills { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .hud-metric {
@@ -1339,7 +1110,6 @@
       gap: 8px;
       font-size: 0.86rem;
     }
-
     .hud-metric strong { font-size: 1.05rem; color: #fff; }
 
     .rank-badge {
@@ -1352,9 +1122,7 @@
       font-weight: 800;
     }
 
-    @media (max-width: 720px) {
-      .source-choice-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 720px) { .source-choice-grid { grid-template-columns: 1fr; } }
 
     @media (max-width: 640px) {
       .question-box-text { font-size: 1.18rem; }
@@ -1430,14 +1198,14 @@
             <span style="width: 38px; height: 38px; border-radius: 12px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); display: grid; place-items: center; flex-shrink: 0; font-size: 1.15rem;">
               🧒
             </span>
-            <span class="mode-option-title">مسابقة للأطفال</span>
+            <span class="mode-option-title">Json Kids</span>
           </button>
         </div>
 
-        <!-- عرض المحاور داخل مجموعة الأطفال -->
+        <!-- عرض مبسط لمحاور الأطفال -->
         <div class="kids-axes-panel" id="kidsAxesPanel">
           <div class="kids-axes-header">
-            <span>🧭 محاور مجموعة الأطفال (اختر محوراً لتصفية الأسئلة):</span>
+            <span>🧭 محاور مبسطة للأطفال (اختر محوراً واضحاً):</span>
             <span id="kidsAxesSummary"></span>
           </div>
           <div class="kids-axes-list" id="kidsAxesList"></div>
@@ -1625,7 +1393,7 @@
       <div class="toolbar">
         <div class="action-tools">
           <button class="tool-btn active-bank" id="quickToggleBankBtn">🔀 المجموعة: الأولى</button>
-          <button class="tool-btn" id="quickKidsBtn">🧒 مسابقة للأطفال</button>
+          <button class="tool-btn" id="quickKidsBtn">🧒 Json Kids</button>
           <button class="tool-btn" id="changeSourceMenuBtn">📁 نافذة المجموعات</button>
           <button class="tool-btn" id="timerToggleBtn">⏱️ المؤقت: 30ث</button>
           <button class="tool-btn" id="soundToggleBtn">🔊 الصوت: مفعل</button>
@@ -1633,10 +1401,10 @@
         </div>
       </div>
 
-      <!-- شريط المحاور داخل مجموعة الأطفال عند تفعيلها -->
+      <!-- شريط مبسط لمحاور الأطفال عند تفعيلها -->
       <div class="kids-axes-panel" id="mainKidsAxesPanel">
         <div class="kids-axes-header">
-          <span>🧭 محاور مجموعة الأطفال:</span>
+          <span>🧭 محاور الأطفال المبسطة:</span>
           <span id="mainKidsAxisActiveLabel">المحور: الكل</span>
         </div>
         <div class="kids-axes-list" id="mainKidsAxesList"></div>
@@ -1712,6 +1480,29 @@
       { key: "التاريخ الإسلامي", label: "التاريخ الإسلامي", iconSrc: "/history.png", iconKey: "history" }
     ];
 
+    // تجميع مبسط للأطفال حتى لا يضيع الطفل بين عشرات العناوين الفرعية
+    function simplifyKidsAxis(rawAxis) {
+      const text = String(rawAxis || "").trim();
+      const lower = text.toLowerCase();
+
+      if (/عقيد|توحيد|إيمان|ايمان|شرك|قدر|آخرة|اخره|ملائك|كتب|رسل|صحابة|آل البيت|جماعة|بدع/.test(lower)) {
+        return "العقيدة والإيمان";
+      }
+      if (/عباد|فق|صلاة|زكاة|صيام|حج|طهار|نكاح|طلاق|رضاع|لعان|وقف|وصايا|هبات|أطعمة|لباس|تذكية|اختبار/.test(lower)) {
+        return "العبادات والفقه";
+      }
+      if (/قرآن|قران|سورة|تفسير|تجويد|بقرة|عمران|نساء|مائدة|أنعام|أعراف|أنفال|توبة|يونس|هود|يوسف|رعد|إبراهيم|حجر|نحل|إسراء|كهف|مريم|طه|أنبياء|حج|مؤمنون|نور|فرقان|شعراء|نمل|قصص|عنكبوت|روم|لقمان|سجدة|أحزاب|سبأ|فاطر|يس|صافات|ص|زمر|غافر/.test(lower)) {
+        return "القرآن والسور";
+      }
+      if (/سيرة|نبوي|تاريخ|خلاف|راشدون|أموي|عباسي|عثماني|ممالك|معاصر|غزو|صحابي/.test(lower)) {
+        return "السيرة والتاريخ";
+      }
+      if (/نحو|صرف|بلاغة|إملاء|املاء|ترقيم|إنشاء|انشاء|تعبير|معجم|مصطلح|تعريب|أدب|ادب|معتل|علة|متمم/.test(lower)) {
+        return "اللغة والآداب";
+      }
+      return "مواضيع عامة للأطفال";
+    }
+
     function normalizeCategoryName(rawCat) {
       if (!rawCat || typeof rawCat !== "string") return "العقيدة والتوحيد";
       const cleaned = rawCat
@@ -1740,7 +1531,7 @@
         return "التاريخ الإسلامي";
       }
 
-      return rawCat.trim();
+      return simplifyKidsAxis(rawCat);
     }
 
     const QUESTIONNAIRE_KEY = "mishkat_selected_questionnaire_v1";
@@ -1753,7 +1544,7 @@
 
     function getBankTitle(key) {
       if (key === "q2") return "المجموعة الثانية";
-      if (key === "qkids") return "مسابقة للأطفال";
+      if (key === "qkids") return "Json Kids";
       return "المجموعة الأولى";
     }
 
@@ -1785,8 +1576,8 @@
       const kidsBank = questionnaireCache.qkids?.questions || (selectedQuestionnaire === "qkids" ? QUESTIONS_BANK : []);
       const map = new Map();
       kidsBank.forEach(q => {
-        const axis = q.axis || q.category || "عام";
-        map.set(axis, (map.get(axis) || 0) + 1);
+        const simpleAxis = q.kidsAxis || simplifyKidsAxis(q.axis || q.category);
+        map.set(simpleAxis, (map.get(simpleAxis) || 0) + 1);
       });
       return Array.from(map.entries());
     }
@@ -1804,7 +1595,7 @@
       const totalKids = axes.reduce((acc, [, c]) => acc + c, 0);
       const summaryEl = document.getElementById("kidsAxesSummary");
       if (summaryEl) {
-        summaryEl.textContent = `${axes.length} محاور • ${totalKids} سؤال`;
+        summaryEl.textContent = `${axes.length} محاور مبسطة • ${totalKids} سؤال`;
       }
 
       const activeLabelEl = document.getElementById("mainKidsAxisActiveLabel");
@@ -1841,10 +1632,8 @@
     function selectKidsAxis(axisName) {
       selectedKidsAxis = axisName || "الكل";
       renderKidsAxesUI();
-      if (sourceReady && selectedQuestionnaire === "qkids") {
-        if (!welcomeOpen) {
-          switchCategoryPreserveProgress(session.category);
-        }
+      if (sourceReady && selectedQuestionnaire === "qkids" && !welcomeOpen) {
+        switchCategoryPreserveProgress(session.category);
       }
     }
 
@@ -1862,7 +1651,7 @@
           id: "android",
           badge: "Android",
           summary: "أنت الآن على نظام <strong>Android</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
-          steps: `• افتح <strong>الإعدادات (Settings) &gt; النظام (System) &gt; تحويل النص إلى كلام (Text-to-speech output)</strong>.<br />• حمّل <strong>العربية (Arabic)</strong> ثم اضغط على <strong>إعادة فحص الصوت الآن</strong>.`
+          steps: `• افتح <strong>الإعدادات &gt; النظام &gt; تحويل النص إلى كلام</strong> وحمّل <strong>العربية</strong>.`
         };
       }
       if (/iPad|iPhone|iPod/i.test(ua) || (/Mac/i.test(combined) && maxTouch > 1)) {
@@ -1886,22 +1675,14 @@
           id: "windows",
           badge: "Windows",
           summary: "أنت الآن على نظام <strong>Windows</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
-          steps: `• افتح <strong>Settings &gt; Time &amp; language &gt; Speech</strong> وأضف صوتاً عربياً أو جرّب متصفح <strong>Microsoft Edge</strong>.`
-        };
-      }
-      if (/Linux|X11/i.test(combined) && !/android/i.test(combined)) {
-        return {
-          id: "linux",
-          badge: "Linux",
-          summary: "أنت الآن على نظام <strong>Linux</strong>، ولم يتم العثور على صوت عربي نشط حالياً.",
-          steps: `• ثبّت محرك نطق يدعم العربية مثل <strong>espeak-ng</strong> مع حزمة <strong>ar</strong>.`
+          steps: `• افتح <strong>Settings &gt; Time &amp; language &gt; Speech</strong> وأضف صوتاً عربياً أو جرّب <strong>Microsoft Edge</strong>.`
         };
       }
       return {
         id: "other",
-        badge: "Other OS",
+        badge: "System",
         summary: "لم يتم العثور على صوت عربي نشط حالياً.",
-        steps: `• تأكد من تفعيل محرك تحويل النص إلى كلام وحزمة اللغة العربية في نظامك.`
+        steps: `• تأكد من تفعيل محرك تحويل النص إلى كلام وحزمة اللغة العربية.`
       };
     }
 
@@ -2026,7 +1807,7 @@
       if (quickBtn) {
         const shortName = selectedQuestionnaire === "q2"
           ? "الثانية"
-          : (selectedQuestionnaire === "qkids" ? "مسابقة للأطفال" : "الأولى");
+          : (selectedQuestionnaire === "qkids" ? "Json Kids" : "الأولى");
         quickBtn.textContent = `🔀 المجموعة: ${shortName}`;
       }
       if (quickKidsBtn) {
@@ -2301,17 +2082,31 @@
       return (index % 4) + 1;
     }
 
+    function safeParseLooseJson(rawText) {
+      try {
+        return { data: JSON.parse(rawText), error: null };
+      } catch (firstErr) {
+        // محاولة إزالة فواصل زائدة شائعة قبل ] أو }
+        try {
+          const repaired = rawText.replace(/,\s*([\]}])/g, "$1");
+          return { data: JSON.parse(repaired), error: null };
+        } catch (secondErr) {
+          return { data: null, error: firstErr.message || String(firstErr) };
+        }
+      }
+    }
+
     function normalizeQuestionItem(item, index, meta = {}) {
       if (!item || typeof item !== "object") return null;
 
-      const rawQ = item.q ?? item.question ?? item.prompt ?? item.title;
+      const rawQ = item.q ?? item.question ?? item.prompt ?? item.title ?? item.text;
       if (typeof rawQ !== "string" || !rawQ.trim()) return null;
 
       let options = [];
       let answerIndex = 0;
 
       if (Array.isArray(item.answers) && item.answers.length >= 2) {
-        options = item.answers.map(a => typeof a === "string" ? a : String(a.answer ?? a.text ?? ""));
+        options = item.answers.map(a => typeof a === "string" ? a : String(a.answer ?? a.text ?? a.option ?? ""));
         const foundIdx = item.answers.findIndex(a =>
           typeof a === "object" && a !== null && (a.t === 1 || a.t === true || a.correct === true)
         );
@@ -2340,7 +2135,9 @@
 
       const rawAxis = typeof (item.axis ?? item.topic ?? item.subCategory) === "string" && String(item.axis ?? item.topic ?? item.subCategory).trim()
         ? String(item.axis ?? item.topic ?? item.subCategory).trim()
-        : (meta.topicName || "عام");
+        : (meta.topicName || "مواضيع عامة للأطفال");
+
+      const kidsAxis = simplifyKidsAxis(rawAxis);
 
       const rawCategory = typeof item.category === "string" && item.category.trim()
         ? item.category.trim()
@@ -2358,6 +2155,7 @@
         tier,
         category,
         axis: rawAxis,
+        kidsAxis,
         q: rawQ.trim(),
         options,
         answerIndex,
@@ -2434,15 +2232,13 @@
             };
           }
 
-          let parsed;
-          try {
-            parsed = JSON.parse(cleaned);
-          } catch (e) {
+          const { data: parsed, error: parseErr } = safeParseLooseJson(cleaned);
+          if (parseErr || !parsed) {
             return {
               ok: false,
               questions: [],
-              label: `${qTitle}: غير صالحة`,
-              message: `تعذر التحميل: بيانات ${fileName} غير صالحة.`
+              label: `${qTitle}: خطأ JSON`,
+              message: `تعذر التحميل: بيانات ${fileName} غير صالحة (${parseErr || "صيغة غير صحيحة"}).`
             };
           }
 
@@ -2527,7 +2323,7 @@
         const matchesCat = cat === "الكل" || q.category === cat;
         const matchesKidsAxis = selectedQuestionnaire !== "qkids"
           || selectedKidsAxis === "الكل"
-          || (q.axis === selectedKidsAxis || q.category === selectedKidsAxis);
+          || (q.kidsAxis === selectedKidsAxis);
         return matchesTier && matchesCat && matchesKidsAxis;
       });
     }
@@ -3135,8 +2931,8 @@
       if (!q || !cfg) return;
 
       const metaCat = CATEGORIES_META.find(m => m.key === q.category) || CATEGORIES_META[0];
-      const badgeLabel = selectedQuestionnaire === "qkids" && q.axis && q.axis !== q.category
-        ? `${q.category} • ${q.axis}`
+      const badgeLabel = selectedQuestionnaire === "qkids" && q.kidsAxis
+        ? q.kidsAxis
         : q.category;
       document.getElementById("catBadgeText").textContent = badgeLabel;
 
