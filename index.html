@@ -223,12 +223,6 @@
       color: #fff;
     }
 
-    .mode-option-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
     .source-status-banner {
       display: none;
       border-radius: 14px;
@@ -314,7 +308,7 @@
     }
 
     .container {
-      max-width: 1020px;
+      max-width: 1120px;
       margin: 0 auto;
       position: relative;
       z-index: 2;
@@ -902,7 +896,7 @@
 
     .topics-breakdown-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
     }
 
@@ -910,28 +904,28 @@
       background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 14px 15px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
     .topic-level-name {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       font-weight: 900;
       color: #f8fafc;
     }
 
     .topic-level-badge {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #fcd34d;
     }
 
     .topic-level-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.5;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.55;
     }
 
     @keyframes fadeUp {
@@ -993,24 +987,28 @@
       flex-wrap: wrap;
     }
 
+    /* صف واحد يضم جميع المحاور الستة في سطر واحد */
     .cat-dock {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
 
     .cat-card {
       background: var(--panel);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 10px 11px;
       cursor: pointer;
       text-align: right;
       transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 145px;
     }
 
     .cat-card:hover {
@@ -1032,9 +1030,9 @@
     }
 
     .cat-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       display: grid;
       place-items: center;
       background: rgba(255, 255, 255, 0.06);
@@ -1044,35 +1042,34 @@
 
     .cat-icon img,
     .cat-icon svg {
-      width: 19px;
-      height: 19px;
+      width: 17px;
+      height: 17px;
       object-fit: contain;
       display: block;
-    }
-
-    .cat-count {
-      font-size: 0.75rem;
-      color: var(--muted);
-      font-weight: 700;
     }
 
     .cat-pct-pill {
       font-size: 0.78rem;
       font-weight: 900;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      color: #e2e8f0;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      white-space: nowrap;
     }
 
     .cat-name {
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tri-bar {
-      height: 7px;
+      height: 6px;
       background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
       overflow: hidden;
@@ -1101,17 +1098,16 @@
     .cat-color-legend {
       display: flex;
       justify-content: space-between;
-      gap: 6px;
-      font-size: 0.71rem;
+      gap: 4px;
+      font-size: 0.67rem;
       font-weight: 700;
-      line-height: 1.35;
-      flex-wrap: wrap;
+      line-height: 1.25;
+      white-space: nowrap;
     }
 
     .leg-green { color: #6ee7b7; }
     .leg-yellow { color: #fcd34d; }
     .leg-red { color: #fda4af; }
-    .leg-muted { color: var(--muted); }
 
     .hud-header {
       display: flex;
@@ -1394,7 +1390,7 @@
         </div>
 
         <section class="summary-card" id="summaryCard">
-          <h2 style="font-size:1.3rem; font-weight:900; color:#fcd34d;">🎓 نهاية الحصة — حصيلتك المعرفية</h2>
+          <h2 style="font-size:1.3rem; font-weight:900; color:#fcd34d;">🎓 نهاية الحصة — النتيجة الإجمالية حسب المحاور</h2>
           <p style="color:#e2e8f0; margin-top:6px; line-height:1.7;" id="summaryNarrative"></p>
 
           <div class="summary-grid">
@@ -1403,7 +1399,7 @@
               <div class="score-box-val" id="finalPctVal">0%</div>
             </div>
             <div class="summary-item">
-              <div class="score-box-label">المستوى المعرفي الذي وصلت إليه</div>
+              <div class="score-box-label">المستوى المعرفي الإجمالي</div>
               <div class="score-box-val" id="finalKnowledgeLevel">المستوى 1 • تأسيسي</div>
             </div>
             <div class="summary-item">
@@ -1417,7 +1413,7 @@
           </div>
 
           <div class="topics-breakdown-section">
-            <div class="topics-breakdown-title">📊 مستواك ونسبتك في كل محور حسب الأسئلة المجاب عليها</div>
+            <div class="topics-breakdown-title">📊 نتيجة كل محور (المستوى، عدد الأسئلة، الصحيح، الخاطئ، النسبة، ومتوسط الوقت)</div>
             <div class="topics-breakdown-grid" id="topicsBreakdownGrid"></div>
           </div>
 
@@ -1536,7 +1532,7 @@
         return "التاريخ الإسلامي";
       }
 
-      return rawCat.trim();
+      return CORE_TOPICS[(cleaned.length) % CORE_TOPICS.length];
     }
 
     const QUESTIONNAIRE_KEY = "mishkat_selected_questionnaire_v1";
@@ -2330,12 +2326,15 @@
           rushedCount: 0,
           rushedRatio: 0,
           avgResponseSec: 0,
+          timePctOfWindow: 0,
           greenPct: 0,
           yellowPct: 0,
           redPct: 0,
           greenCount: 0,
           yellowCount: 0,
-          redCount: 0
+          redCount: 0,
+          correctCount: 0,
+          wrongCount: 0
         };
       }
 
@@ -2346,6 +2345,8 @@
       let greenCount = 0;
       let yellowCount = 0;
       let redCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
 
       records.forEach(r => {
         const respSec = typeof r.responseSec === "number" ? r.responseSec : MIN_THINK_SECONDS;
@@ -2355,6 +2356,7 @@
         if (isRushed) rushedCount += 1;
 
         if (r.ok) {
+          correctCount += 1;
           const speedFactor = Math.max(0.25, 1 - (r.overtimeSec || 0) * 0.04);
           const rushPenalty = isRushed ? 0.65 : 1;
           sum += speedFactor * rushPenalty;
@@ -2367,6 +2369,7 @@
             greenCount += 1;
           }
         } else {
+          wrongCount += 1;
           sum -= isRushed ? 0.55 : 0.35;
           redCount += 1;
         }
@@ -2381,19 +2384,24 @@
       const rushFactor = 1 - rushedRatio * 0.25;
       const rawPct = Math.round(((sum / totalAnswered) * 100) * rushFactor);
       const pct = Math.max(0, Math.min(100, rawPct));
+      const avgResponseSec = Number((totalSec / totalAnswered).toFixed(1));
+      const timePctOfWindow = Math.min(100, Math.round((avgResponseSec / GREEN_TIME) * 100));
 
       return {
         pct,
         highestTier,
         rushedCount,
         rushedRatio,
-        avgResponseSec: Number((totalSec / totalAnswered).toFixed(1)),
+        avgResponseSec,
+        timePctOfWindow,
         greenPct,
         yellowPct,
         redPct,
         greenCount,
         yellowCount,
-        redCount
+        redCount,
+        correctCount,
+        wrongCount
       };
     }
 
@@ -2403,12 +2411,12 @@
 
     function evaluateKnowledgeLevel(pct, highestCompletedTier, rushedRatio = 0) {
       if (rushedRatio >= 0.5) {
-        return "المستوى 1 • متسرع (يحتاج تمهّلاً وتأنّياً)";
+        return "المستوى 1 • متسرع";
       }
-      if (pct >= 85 && highestCompletedTier >= 4) return "المستوى 4 • راسخ ومتقن";
-      if (pct >= 70 && highestCompletedTier >= 3) return "المستوى 3 • متقدم ومتمكن";
-      if (pct >= 50 && highestCompletedTier >= 2) return "المستوى 2 • متوسط ومستوعب";
-      return "المستوى 1 • تأسيسي (يحتاج مراجعة)";
+      if (pct >= 85 && highestCompletedTier >= 4) return "المستوى 4 • متقن";
+      if (pct >= 70 && highestCompletedTier >= 3) return "المستوى 3 • متقدم";
+      if (pct >= 50 && highestCompletedTier >= 2) return "المستوى 2 • متوسط";
+      return "المستوى 1 • تأسيسي";
     }
 
     function renderTopicsBreakdown() {
@@ -2416,13 +2424,7 @@
       if (!grid) return;
       grid.innerHTML = "";
 
-      const extraTopics = session.answeredRecords
-        .map(r => r.category)
-        .filter(cat => cat && !CORE_TOPICS.includes(cat));
-      const uniqueExtra = [...new Set(extraTopics)];
-      const topicsToShow = [...CORE_TOPICS, ...uniqueExtra];
-
-      topicsToShow.forEach(topicName => {
+      CORE_TOPICS.forEach(topicName => {
         const topicRecords = session.answeredRecords.filter(r => r.category === topicName);
         const card = document.createElement("div");
         card.className = "topic-level-card";
@@ -2430,18 +2432,16 @@
         if (!topicRecords.length) {
           card.innerHTML = `
             <div class="topic-level-name">${topicName}</div>
-            <div class="topic-level-badge" style="color: var(--muted);">لم تُجب أسئلة في هذا المحور</div>
-            <div class="topic-level-meta">النسبة: — • الأسئلة المجاب عليها: 0</div>
+            <div class="topic-level-badge">المستوى 1 • النسبة: 0%</div>
+            <div class="topic-level-meta">الأسئلة المجاب عليها: 0 • صحيح: 0 • خاطئ: 0 • متوسط الوقت: 0ث (0%)</div>
           `;
         } else {
-          const metrics = computeRecordsMetrics(topicRecords);
-          const levelLabel = evaluateKnowledgeLevel(metrics.pct, metrics.highestTier, metrics.rushedRatio);
-          const rushNote = metrics.rushedCount > 0 ? ` • تسرّع: ${metrics.rushedCount}` : "";
-
+          const m = computeRecordsMetrics(topicRecords);
+          const levelLabel = evaluateKnowledgeLevel(m.pct, m.highestTier, m.rushedRatio);
           card.innerHTML = `
             <div class="topic-level-name">${topicName}</div>
-            <div class="topic-level-badge">${levelLabel} • ${metrics.pct}%</div>
-            <div class="topic-level-meta">أخضر: ${metrics.greenCount} (${metrics.greenPct}%) • أصفر: ${metrics.yellowCount} (${metrics.yellowPct}%) • أحمر: ${metrics.redCount} (${metrics.redPct}%) • متوسط: ${metrics.avgResponseSec}ث${rushNote}</div>
+            <div class="topic-level-badge">${levelLabel} • النسبة: ${m.pct}%</div>
+            <div class="topic-level-meta">الأسئلة المجاب عليها: ${topicRecords.length} • صحيح: ${m.correctCount} • خاطئ: ${m.wrongCount} • متوسط الوقت: ${m.avgResponseSec}ث (${m.timePctOfWindow}%)</div>
           `;
         }
 
@@ -2616,10 +2616,7 @@
           pct: m.pct,
           greenPct: m.greenPct,
           yellowPct: m.yellowPct,
-          redPct: m.redPct,
-          greenCount: m.greenCount,
-          yellowCount: m.yellowCount,
-          redCount: m.redCount
+          redPct: m.redPct
         };
       }
       const topicRecords = session.answeredRecords.filter(r => r.category === catKey);
@@ -2629,10 +2626,7 @@
         pct: m.pct,
         greenPct: m.greenPct,
         yellowPct: m.yellowPct,
-        redPct: m.redPct,
-        greenCount: m.greenCount,
-        yellowCount: m.yellowCount,
-        redCount: m.redCount
+        redPct: m.redPct
       };
     }
 
@@ -2641,35 +2635,15 @@
       dock.innerHTML = "";
 
       CATEGORIES_META.forEach(c => {
-        const countInCat = !sourceReady
-          ? 0
-          : (c.key === "الكل" ? QUESTIONS_BANK.length : QUESTIONS_BANK.filter(q => q.category === c.key).length);
         const stats = getCategoryDockStats(c.key);
         const hasAnswers = stats.answeredCount > 0;
-
-        let legendHtml = `<span class="leg-muted">بانتظار الإجابة</span>`;
-        if (hasAnswers) {
-          if (session.finished) {
-            legendHtml = `
-              <span class="leg-green">أخضر: ${stats.greenCount} (${stats.greenPct}%)</span>
-              <span class="leg-yellow">أصفر: ${stats.yellowCount} (${stats.yellowPct}%)</span>
-              <span class="leg-red">أحمر: ${stats.redCount} (${stats.redPct}%)</span>
-            `;
-          } else {
-            legendHtml = `
-              <span class="leg-green">أخضر ${stats.greenPct}%</span>
-              <span class="leg-yellow">أصفر ${stats.yellowPct}%</span>
-              <span class="leg-red">أحمر ${stats.redPct}%</span>
-            `;
-          }
-        }
 
         const card = document.createElement("button");
         card.className = `cat-card ${session.category === c.key ? "active" : ""}`;
         card.innerHTML = `
           <div class="cat-card-top">
             <span class="cat-icon"><img src="${c.iconSrc}" alt="${c.label}" onerror="applyFallbackIcon(this, '${c.iconKey}')" /></span>
-            <span class="cat-pct-pill">${hasAnswers ? `${stats.pct}%` : `${countInCat} سؤال`}</span>
+            <span class="cat-pct-pill">${stats.pct}%</span>
           </div>
           <div class="cat-name">${c.label}</div>
           <div class="tri-bar">
@@ -2677,7 +2651,11 @@
             <div class="tri-seg-yellow" style="width:${hasAnswers ? stats.yellowPct : 0}%"></div>
             <div class="tri-seg-red" style="width:${hasAnswers ? stats.redPct : 0}%"></div>
           </div>
-          <div class="cat-color-legend">${legendHtml}</div>
+          <div class="cat-color-legend">
+            <span class="leg-green">خ ${hasAnswers ? stats.greenPct : 0}%</span>
+            <span class="leg-yellow">ص ${hasAnswers ? stats.yellowPct : 0}%</span>
+            <span class="leg-red">ح ${hasAnswers ? stats.redPct : 0}%</span>
+          </div>
         `;
         card.addEventListener("click", () => {
           if (!sourceReady) {
@@ -2802,12 +2780,8 @@
       document.getElementById("finalScoreVal").textContent = session.score;
       document.getElementById("finalAnsweredVal").textContent = `${session.answeredRecords.length} / ${TARGET_SESSION_TOTAL}`;
 
-      const rushMessage = metrics.rushedCount > 0
-        ? ` لوحظ أنك أجبت على ${metrics.rushedCount} سؤالاً في أقل من ${MIN_THINK_SECONDS} ثوانٍ (بمتوسط ${metrics.avgResponseSec}ث للسؤال)، لذا يُنصح بالتمهّل وقراءة السؤال والخيارات بتأنٍّ حتى يظهر مستواك الحقيقي بدقة.`
-        : ` كما أظهرت تأنّياً مناسباً في القراءة والتفكير بمتوسط ${metrics.avgResponseSec} ثانية لكل سؤال.`;
-
       document.getElementById("summaryNarrative").textContent =
-        `لقد أنهيت الحصة (${session.answeredRecords.length}/${TARGET_SESSION_TOTAL}) بنسبة ${metrics.pct}% ومجموع ${session.score} نقطة، وبناءً على دقتك وتأنّيك في الإجابة عبر المستويات، فإن المستوى المعرفي الذي وصلت إليه هو: ${levelLabel}.${rushMessage}`;
+        `النتيجة الإجمالية للحصة: ${metrics.pct}% (${session.answeredRecords.length} سؤال مجاب عليه • ${metrics.correctCount} صحيح • ${metrics.wrongCount} خاطئ • متوسط الوقت ${metrics.avgResponseSec}ث / ${metrics.timePctOfWindow}%).`;
 
       renderTopicsBreakdown();
 
