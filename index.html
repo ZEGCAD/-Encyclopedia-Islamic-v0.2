@@ -960,6 +960,12 @@
       transform: translateY(-1px);
     }
 
+    .tool-btn.active-bank {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+
     .settings-section {
       display: flex;
       flex-direction: column;
@@ -1427,7 +1433,8 @@
 
       <div class="toolbar">
         <div class="action-tools">
-          <button class="tool-btn" id="changeSourceMenuBtn">📁 اختيار مجموعة الأسئلة</button>
+          <button class="tool-btn active-bank" id="quickToggleBankBtn">🔀 المجموعة: الأولى</button>
+          <button class="tool-btn" id="changeSourceMenuBtn">📁 نافذة المجموعات</button>
           <button class="tool-btn" id="timerToggleBtn">⏱️ المؤقت: 30ث</button>
           <button class="tool-btn" id="soundToggleBtn">🔊 الصوت: مفعل</button>
           <button class="tool-btn" id="resetBtn">↺ حصة جديدة</button>
@@ -1542,6 +1549,7 @@
     let sourceReady = false;
     let sourceErrorMessage = "";
     let sourceLabelText = "مصدر الأسئلة: غير محمّل بعد";
+    const questionnaireCache = { q1: null, q2: null };
 
     const SEEN_MAP_KEY = "mishkat_seen_map_v2";
     const LEGACY_SEEN_KEY = "mishkat_seen_json_v1";
@@ -1574,6 +1582,12 @@
       const q2Btn = document.getElementById("chooseQ2Btn");
       q1Btn.classList.toggle("active", selectedQuestionnaire === "q1");
       q2Btn.classList.toggle("active", selectedQuestionnaire === "q2");
+
+      const quickBtn = document.getElementById("quickToggleBankBtn");
+      if (quickBtn) {
+        const shortName = selectedQuestionnaire === "q2" ? "الثانية" : "الأولى";
+        quickBtn.textContent = `🔀 المجموعة: ${shortName}`;
+      }
     }
 
     function loadSeenHistory() {
@@ -2012,17 +2026,31 @@
       };
     }
 
-    async function activateQuestionnaire(qKey) {
-      selectedQuestionnaire = qKey === "q2" ? "q2" : "q1";
+    async function activateQuestionnaire(qKey, forceReload = false) {
+      const normalizedKey = qKey === "q2" ? "q2" : "q1";
+      selectedQuestionnaire = normalizedKey;
       localStorage.setItem(QUESTIONNAIRE_KEY, selectedQuestionnaire);
       syncQuestionnaireButtons();
 
       const qDisplay = selectedQuestionnaire === "q2" ? "المجموعة الثانية" : "المجموعة الأولى";
-      setWelcomeStatus(`جاري تجهيز ${qDisplay}...`, "info");
 
+      if (!forceReload && questionnaireCache[selectedQuestionnaire]) {
+        const cached = questionnaireCache[selectedQuestionnaire];
+        QUESTIONS_BANK = cached.questions;
+        sourceReady = true;
+        sourceErrorMessage = "";
+        sourceLabelText = cached.label;
+        setWelcomeStatus(cached.message, "ok");
+        updateHUD();
+        renderCategoryDock();
+        return true;
+      }
+
+      setWelcomeStatus(`جاري تجهيز ${qDisplay}...`, "info");
       const result = await loadOfflineQuestionnaire(selectedQuestionnaire);
 
       if (result.ok) {
+        questionnaireCache[selectedQuestionnaire] = result;
         QUESTIONS_BANK = result.questions;
         sourceReady = true;
         sourceErrorMessage = "";
@@ -2039,6 +2067,55 @@
       updateHUD();
       renderCategoryDock();
       return result.ok;
+    }
+
+    function refreshRemainingQueuesFromBank() {
+      if (!sourceReady || !QUESTIONS_BANK.length) return;
+
+      const alreadyInSessionIds = new Set();
+      for (let t = 0; t <= session.tierIndex && t < TIER_CONFIG.length; t++) {
+        const limit = t < session.tierIndex ? (session.queues[t] || []).length : session.qInTierIndex;
+        for (let i = 0; i < limit; i++) {
+          if (session.queues[t] && session.queues[t][i]) {
+            alreadyInSessionIds.add(session.queues[t][i].id);
+          }
+        }
+      }
+
+      for (let t = session.tierIndex; t < TIER_CONFIG.length; t++) {
+        const cfg = TIER_CONFIG[t];
+        const startIdx = t === session.tierIndex ? session.qInTierIndex : 0;
+        const needed = Math.max(0, cfg.count - startIdx);
+        if (needed > 0) {
+          const freshPool = pickQuestionsForTier(cfg.tier, needed + alreadyInSessionIds.size, session.category)
+            .filter(q => !alreadyInSessionIds.has(q.id))
+            .slice(0, needed);
+          freshPool.forEach(q => alreadyInSessionIds.add(q.id));
+          const keptPrefix = (session.queues[t] || []).slice(0, startIdx);
+          session.queues[t] = [...keptPrefix, ...freshPool];
+        }
+      }
+    }
+
+    async function switchQuestionnaireMidSession(targetKey) {
+      const nextKey = targetKey || (selectedQuestionnaire === "q1" ? "q2" : "q1");
+      const ok = await activateQuestionnaire(nextKey);
+      if (!ok) return;
+
+      if (session.finished || (session.answeredRecords.length === 0 && !session.currentQuestion)) {
+        startNewSession(session.category);
+        return;
+      }
+
+      stopTimer();
+      hideResultPopup(false);
+      isAdvancingQuestion = false;
+      refreshRemainingQueuesFromBank();
+
+      document.getElementById("summaryCard").classList.remove("show");
+      document.getElementById("questionArea").style.display = "block";
+      document.getElementById("activeQuestionHeader").style.display = "flex";
+      loadCurrentTierQuestion();
     }
 
     function pickQuestionsForTier(tierNum, desiredCount, cat) {
@@ -2183,30 +2260,7 @@
       hideResultPopup(false);
       isAdvancingQuestion = false;
       session.category = newCat;
-
-      const alreadyInSessionIds = new Set();
-      for (let t = 0; t <= session.tierIndex && t < TIER_CONFIG.length; t++) {
-        const limit = t < session.tierIndex ? (session.queues[t] || []).length : session.qInTierIndex;
-        for (let i = 0; i < limit; i++) {
-          if (session.queues[t] && session.queues[t][i]) {
-            alreadyInSessionIds.add(session.queues[t][i].id);
-          }
-        }
-      }
-
-      for (let t = session.tierIndex; t < TIER_CONFIG.length; t++) {
-        const cfg = TIER_CONFIG[t];
-        const startIdx = t === session.tierIndex ? session.qInTierIndex : 0;
-        const needed = Math.max(0, cfg.count - startIdx);
-        if (needed > 0) {
-          const freshPool = pickQuestionsForTier(cfg.tier, needed + alreadyInSessionIds.size, newCat)
-            .filter(q => !alreadyInSessionIds.has(q.id))
-            .slice(0, needed);
-          freshPool.forEach(q => alreadyInSessionIds.add(q.id));
-          const keptPrefix = (session.queues[t] || []).slice(0, startIdx);
-          session.queues[t] = [...keptPrefix, ...freshPool];
-        }
-      }
+      refreshRemainingQueuesFromBank();
 
       document.getElementById("summaryCard").classList.remove("show");
       document.getElementById("questionArea").style.display = "block";
@@ -2797,6 +2851,11 @@
 
     document.getElementById("chooseQ2Btn").addEventListener("click", () => {
       activateQuestionnaire("q2");
+    });
+
+    document.getElementById("quickToggleBankBtn").addEventListener("click", () => {
+      const nextKey = selectedQuestionnaire === "q1" ? "q2" : "q1";
+      switchQuestionnaireMidSession(nextKey);
     });
 
     document.getElementById("changeSourceMenuBtn").addEventListener("click", openWelcomeMenu);
