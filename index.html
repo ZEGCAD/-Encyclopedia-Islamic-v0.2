@@ -1623,15 +1623,11 @@
       return classifyKidsWorldlyCategory(`${rawAxis || ""} ${extraContext || ""}`.trim());
     }
 
-    function normalizeCategoryName(rawCat, isKidsBank = false, extraContext = "") {
-      if (!rawCat || typeof rawCat !== "string") {
-        return isKidsBank ? classifyKidsWorldlyCategory(extraContext) : "العقيدة والتوحيد";
-      }
-      if (isKidsBank || KIDS_TOPICS.includes(rawCat.trim())) {
-        return classifyKidsWorldlyCategory(`${rawCat} ${extraContext}`.trim());
-      }
+    function normalizeIslamicCategoryName(rawCat, extraContext = "") {
+      const text = String(rawCat || "").trim();
+      if (ISLAMIC_TOPICS.includes(text)) return text;
 
-      const cleaned = normalizeArabicForMatch(rawCat)
+      const cleaned = normalizeArabicForMatch(`${text} ${extraContext}`)
         .replace(/[ ﷺ•\-–—|:/]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
@@ -1639,32 +1635,39 @@
       if (cleaned.includes("عقيد") || cleaned.includes("توحيد") || cleaned.includes("ايمان")) {
         return "العقيدة والتوحيد";
       }
-      if (cleaned.includes("عباد") || cleaned.includes("فق") || cleaned.includes("صلاه") || cleaned.includes("زكاه") || cleaned.includes("صيام") || cleaned.includes("حج")) {
+      if (cleaned.includes("عباد") || cleaned.includes("فق") || cleaned.includes("صلاه") || cleaned.includes("زكاه") || cleaned.includes("صيام") || cleaned.includes("حج") || cleaned.includes("طهار")) {
         return "العبادات والفقه";
       }
-      if (cleaned.includes("قران") || cleaned.includes("تفسير") || cleaned.includes("تجويد") || cleaned.includes("علوم")) {
+      if (cleaned.includes("قران") || cleaned.includes("تفسير") || cleaned.includes("تجويد") || cleaned.includes("سوره") || cleaned.includes("ايه")) {
         return "القرآن وعلومه";
       }
-      if (cleaned.includes("سير") || cleaned.includes("نبو") || cleaned.includes("صحابه") || cleaned.includes("رسول")) {
+      if (cleaned.includes("سير") || cleaned.includes("نبو") || cleaned.includes("رسول") || cleaned.includes("غزو") || cleaned.includes("هجره")) {
         return "السيرة النبوية";
       }
-      if (cleaned.includes("تاريخ") || cleaned.includes("خلاف") || cleaned.includes("غزو") || cleaned.includes("حضار")) {
+      if (cleaned.includes("تاريخ") || cleaned.includes("خلاف") || cleaned.includes("صحابه") || cleaned.includes("حضار") || cleaned.includes("دوله")) {
         return "التاريخ الإسلامي";
-      }
-
-      if (/فلك|حيوان|طبيع|جسم|انسان|ارض|طقس|يوميه|دين/.test(cleaned)) {
-        return classifyKidsWorldlyCategory(`${rawCat} ${extraContext}`.trim());
       }
 
       return "العقيدة والتوحيد";
     }
 
-    function resolveCanonicalTopicKey(rawCategory, rawKidsAxis = "", extraText = "") {
+    function normalizeCategoryName(rawCat, isKidsBank = false, extraContext = "") {
+      if (!rawCat || typeof rawCat !== "string") {
+        return isKidsBank ? classifyKidsWorldlyCategory(extraContext) : "العقيدة والتوحيد";
+      }
+      if (isKidsBank || KIDS_TOPICS.includes(rawCat.trim())) {
+        return classifyKidsWorldlyCategory(`${rawCat} ${extraContext}`.trim());
+      }
+      return normalizeIslamicCategoryName(rawCat, extraContext);
+    }
+
+    function resolveCanonicalTopicKey(rawCategory, rawKidsAxis = "", extraText = "", forceKids = null) {
+      const kidsMode = typeof forceKids === "boolean" ? forceKids : isKidsModeActive();
       const combined = `${rawCategory || ""} ${rawKidsAxis || ""} ${extraText || ""}`.trim();
-      if (isKidsModeActive() || KIDS_TOPICS.includes(String(rawCategory || "").trim()) || KIDS_TOPICS.includes(String(rawKidsAxis || "").trim())) {
+      if (kidsMode || KIDS_TOPICS.includes(String(rawCategory || "").trim()) || KIDS_TOPICS.includes(String(rawKidsAxis || "").trim())) {
         return classifyKidsWorldlyCategory(combined);
       }
-      return normalizeCategoryName(rawCategory || rawKidsAxis, false, extraText);
+      return normalizeIslamicCategoryName(rawCategory || rawKidsAxis, extraText);
     }
 
     function getBankTitle(key) {
@@ -2273,7 +2276,7 @@
       const rawCategory = typeof item.category === "string" && item.category.trim()
         ? item.category.trim()
         : (meta.topicName || rawAxis || (isKidsItem ? "العلوم اليومية" : "العقيدة والتوحيد"));
-      const category = resolveCanonicalTopicKey(rawCategory, kidsAxis, `${rawAxis} ${rawQ}`);
+      const category = resolveCanonicalTopicKey(rawCategory, kidsAxis, `${rawAxis} ${rawQ}`, isKidsItem);
 
       const link = cleanLink(item.link || item.url || item.referenceLink || "");
       const noteRaw = item.note ?? item.explanation ?? item.reference ?? item.source;
@@ -2866,7 +2869,8 @@
     }
 
     function recordMatchesTopicKey(record, topicKey) {
-      const recKey = resolveCanonicalTopicKey(record.category, record.kidsAxis, record.questionText || "");
+      const recBankKids = record.bankKey === "qkids";
+      const recKey = resolveCanonicalTopicKey(record.category, record.kidsAxis, record.questionText || "", recBankKids);
       return recKey === topicKey || record.category === topicKey || record.kidsAxis === topicKey;
     }
 
@@ -2930,6 +2934,7 @@
         ok: false,
         overtimeSec: RED_TIME,
         tier: cfg.tier,
+        bankKey: selectedQuestionnaire,
         category: canonicalCat,
         kidsAxis: q.kidsAxis || canonicalCat,
         questionText: q.q,
@@ -3243,6 +3248,7 @@
             ok: opt.isCorrect,
             overtimeSec: delayUsed,
             tier: cfg.tier,
+            bankKey: selectedQuestionnaire,
             category: canonicalCat,
             kidsAxis: q.kidsAxis || canonicalCat,
             questionText: q.q,
