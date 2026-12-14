@@ -972,7 +972,7 @@
 
     .cat-dock {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
@@ -1177,7 +1177,7 @@
       <div class="welcome-block">
         <div class="welcome-block-title">❖ ما هو هذا التطبيق؟</div>
         <div class="welcome-block-text">
-          تطبيق معرفي وتفاعلي يضم أسئلة متنوعة وموثّقة في المحاور الإسلامية للكبار، ومحاور مستقلة ومبسطة لمسابقة الأطفال (العلوم الدينية، علوم الأرض، العلوم والفلك، الطبيعة والحيوانات، جسم الإنسان، والعلوم اليومية)، مع عرض الجواب الصحيح والمعلومة والمرجع بعد كل سؤال.
+          تطبيق معرفي وتفاعلي يضم أسئلة متنوعة وموثّقة في المحاور الإسلامية للكبار، ومحاور مستقلة ومبسطة للعلوم الدنيوية للأطفال (العلوم والفلك، الطبيعة والحيوانات، جسم الإنسان، الأرض والطقس، والعلوم اليومية)، مع عرض الجواب الصحيح والمعلومة والمرجع بعد كل سؤال.
         </div>
       </div>
 
@@ -1209,14 +1209,14 @@
             <span style="width: 38px; height: 38px; border-radius: 12px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); display: grid; place-items: center; flex-shrink: 0; font-size: 1.15rem;">
               🧒
             </span>
-            <span class="mode-option-title">مسابقة الأطفال</span>
+            <span class="mode-option-title">Json Kids</span>
           </button>
         </div>
 
-        <!-- عرض مبسط لقوائم مسابقة الأطفال -->
+        <!-- عرض مبسط لمحاور الأطفال الدنيوية -->
         <div class="kids-axes-panel" id="kidsAxesPanel">
           <div class="kids-axes-header">
-            <span>🧒 قوائم مسابقة الأطفال (اختر القائمة أو ابدأ بالكل):</span>
+            <span>🌍 محاور العلوم الدنيوية للأطفال (اختر محوراً أو ابدأ بجميع المحاور):</span>
             <span id="kidsAxesSummary"></span>
           </div>
           <div class="kids-axes-list" id="kidsAxesList"></div>
@@ -1404,7 +1404,7 @@
       <div class="toolbar">
         <div class="action-tools">
           <button class="tool-btn active-bank" id="quickToggleBankBtn">🔀 المجموعة: الأولى</button>
-          <button class="tool-btn" id="quickKidsBtn">🧒 مسابقة الأطفال</button>
+          <button class="tool-btn" id="quickKidsBtn">🧒 Json Kids</button>
           <button class="tool-btn" id="changeSourceMenuBtn">📁 نافذة المجموعات</button>
           <button class="tool-btn" id="timerToggleBtn">⏱️ المؤقت: 30ث</button>
           <button class="tool-btn" id="soundToggleBtn">🔊 الصوت: مفعل</button>
@@ -1412,11 +1412,11 @@
         </div>
       </div>
 
-      <!-- شريط مبسط لقوائم مسابقة الأطفال عند تفعيلها -->
+      <!-- شريط مبسط لمحاور الأطفال الدنيوية عند تفعيلها -->
       <div class="kids-axes-panel" id="mainKidsAxesPanel">
         <div class="kids-axes-header">
-          <span>🧒 قوائم مسابقة الأطفال:</span>
-          <span id="mainKidsAxisActiveLabel">القائمة: الكل</span>
+          <span>🌍 محاور العلوم الدنيوية للأطفال:</span>
+          <span id="mainKidsAxisActiveLabel">المحور: الكل</span>
         </div>
         <div class="kids-axes-list" id="mainKidsAxesList"></div>
       </div>
@@ -1430,7 +1430,7 @@
           </div>
           <div>
             <div class="logo-title">مِشكاة المعرفة • الموسوعة الإسلامية الشاملة</div>
-            <div class="logo-sub" id="footerSubTitle">موسوعة تفاعلية شاملة ومسابقة للأطفال</div>
+            <div class="logo-sub" id="footerSubTitle">موسوعة تفاعلية شاملة ومحاور علوم دنيوية للأطفال</div>
           </div>
         </div>
 
@@ -1490,13 +1490,11 @@
       "التاريخ الإسلامي"
     ];
 
-    // القائمة الأولى لمسابقة الأطفال وتشمل العلوم الدينية، علوم الأرض، العلوم والفلك، وباقي المحاور
     const KIDS_TOPICS = [
-      "العلوم الدينية",
-      "علوم الأرض",
       "العلوم والفلك",
       "الطبيعة والحيوانات",
       "جسم الإنسان",
+      "الأرض والطقس",
       "العلوم اليومية"
     ];
 
@@ -1510,13 +1508,12 @@
     ];
 
     const KIDS_CATEGORIES_META = [
-      { key: "الكل", label: "الكل", emoji: "🌟", iconSrc: "/app-icon.png", iconKey: "app" },
-      { key: "العلوم الدينية", label: "العلوم الدينية", emoji: "🕌", iconSrc: "/quran.png", iconKey: "quran" },
-      { key: "علوم الأرض", label: "علوم الأرض", emoji: "🌍", iconSrc: "/earth.png", iconKey: "history" },
+      { key: "الكل", label: "جميع المحاور", emoji: "🌟", iconSrc: "/app-icon.png", iconKey: "app" },
       { key: "العلوم والفلك", label: "العلوم والفلك", emoji: "🪐", iconSrc: "/space.png", iconKey: "aqeedah" },
       { key: "الطبيعة والحيوانات", label: "الطبيعة والحيوانات", emoji: "🐘", iconSrc: "/animals.png", iconKey: "seerah" },
       { key: "جسم الإنسان", label: "جسم الإنسان", emoji: "🫀", iconSrc: "/body.png", iconKey: "fiqh" },
-      { key: "العلوم اليومية", label: "العلوم اليومية", emoji: "🔬", iconSrc: "/daily.png", iconKey: "app" }
+      { key: "الأرض والطقس", label: "الأرض والطقس", emoji: "🌦️", iconSrc: "/earth.png", iconKey: "history" },
+      { key: "العلوم اليومية", label: "العلوم اليومية", emoji: "🔬", iconSrc: "/daily.png", iconKey: "quran" }
     ];
 
     function normalizeBankKey(raw) {
@@ -1546,46 +1543,29 @@
       return isKidsModeActive() ? KIDS_CATEGORIES_META : ISLAMIC_CATEGORIES_META;
     }
 
-    function normalizeArabicForMatch(rawText) {
-      return String(rawText || "")
+    // تصنيف مخصص للعلوم الدنيوية للأطفال حتى يبقى منفصلاً عن العقيدة والعبادات والقرآن
+    function classifyKidsWorldlyCategory(rawText) {
+      const text = String(rawText || "").trim();
+      const lower = text
         .replace(/[\u064B-\u065F\u0670]/g, "")
         .replace(/[إأآا]/g, "ا")
         .replace(/ى/g, "ي")
         .replace(/ة/g, "ه")
         .toLowerCase();
-    }
 
-    function isKidsReligiousText(rawText) {
-      const lower = normalizeArabicForMatch(rawText);
-      return /علوم دينيه|دينيه|ديني|عقيد|توحيد|ايمان|شرك|قدر|اخره|ملائك|كتب|رسل|صحابه|ال البيت|جماعه|بدع|عباد|فق|صلاه|زكاه|صيام|حج|طهار|قران|سوره|تفسير|تجويد|بقره|عمران|نساء|مائده|انعام|اعراف|انفال|توبه|يونس|هود|يوسف|رعد|ابراهيم|حجر|نحل|اسراء|كهف|مريم|طه|انبياء|مؤمنون|نور|فرقان|شعراء|نمل|قصص|عنكبوت|روم|لقمان|سجده|احزاب|سبا|فاطر|يس|صافات|زمر|غافر|سيره|نبوي|تاريخ اسلامي|غزو|صحابي/.test(lower);
-    }
-
-    function isKidsEarthScienceText(rawText) {
-      const lower = normalizeArabicForMatch(rawText);
-      return /علوم الارض|ارض|طقس|مطر|ثلج|رياح|عاصف|مناخ|نهر|بحر|محيط|بركان|هضبه|مضيق|شبه جزيره|صخور|رسوبيه|ناريه|متحوله|طبقات الارض|تروبوسفير|مد وجزر|تجويه|تعريه|زلزال|تكتون/.test(lower);
-    }
-
-    // تصنيف مخصص لمسابقة الأطفال يشمل العلوم الدينية وعلوم الأرض والعلوم والفلك وباقي المحاور
-    function classifyKidsWorldlyCategory(rawText) {
-      const text = String(rawText || "").trim();
-      const lower = normalizeArabicForMatch(text);
-
-      if (text === "العلوم الدينية" || isKidsReligiousText(lower)) {
-        return "العلوم الدينية";
-      }
-      if (text === "علوم الأرض" || /علوم الارض|طقس|مطر|ثلج|رياح|عاصف|مناخ|نهر|بحر|محيط|بركان|هضبه|مضيق|شبه جزيره|صخور|رسوبيه|ناريه|متحوله|طبقات الارض|تروبوسفير|مد وجزر|تجويه|تعريه|زلزال|تكتون/.test(lower)) {
-        return "علوم الأرض";
-      }
-      if (text === "العلوم والفلك" || /فلك|كوكب|شمس|قمر|نجم|مجره|مذنب|فضاء|مدار|كسوف|خسوف|نظام شمسي|علوم و.*فلك|فلك و.*علوم/.test(lower)) {
+      if (/فلك|كوكب|شمس|قمر|نجم|مجره|مذنب|فضاء|مدار|كسوف|خسوف|نظام شمسي|علوم و.*فلك|فلك و.*علوم/.test(lower)) {
         return "العلوم والفلك";
       }
-      if (text === "الطبيعة والحيوانات" || /حيوان|طبيع|نبات|طير|سمك|حشر|برمائي|ثديي|غابه|صحراء|صبار|بطريق|فيل|نحل|مرجان|محيط عميق|هجره/.test(lower)) {
+      if (/حيوان|طبيع|نبات|طير|بحر|سمك|حشر|برمائي|ثديي|غابه|صحراء|صبار|بطريق|فيل|نحل|مرجان|محيط عميق|هجره/.test(lower)) {
         return "الطبيعة والحيوانات";
       }
-      if (text === "جسم الإنسان" || /انسان|جسم|قلب|رئه|دماغ|لسان|اذن|عين|كليه|عظم|عضل|دم|هضم|امعاء|شرايين|اورده|صفائح|جمجمه|كاحل|معصم|وتر/.test(lower)) {
+      if (/انسان|جسم|قلب|رئه|دماغ|لسان|اذن|عين|كليه|عظم|عضل|دم|هضم|امعاء|شرايين|اورده|صفائح|جمجمه|كاحل|معصم|وتر/.test(lower)) {
         return "جسم الإنسان";
       }
-      if (text === "العلوم اليومية" || /يوميه|تدوير|كهرباء|عازل|بكره|منحدر|سطح مائل|ترس|مسنن|حراره|ترمومتر|بوصله|مجهر|صوت|ذبذب|قوس المطر|توازن|مركز ثقل|خوذه|ضغط/.test(lower)) {
+      if (/ارض|طقس|مطر|ثلج|رياح|عاصف|نهر|بحر|محيط|بركان|هضبه|مضيق|شبه جزيره|صخور|رسوبيه|تكاثف|تبخر|تروبوسفير|مد وجزر|تجويه|تعريه/.test(lower)) {
+        return "الأرض والطقس";
+      }
+      if (/يوميه|تدوير|كهرباء|عازل|بكره|منحدر|سطح مائل|ترس|مسنن|حراره|ترمومتر|بوصله|مجهر|صوت|ذبذب|قوس المطر|توازن|مركز ثقل|خوذه|ضغط/.test(lower)) {
         return "العلوم اليومية";
       }
 
@@ -1593,22 +1573,27 @@
       return "العلوم اليومية";
     }
 
-    function simplifyKidsAxis(rawAxis, extraContext = "") {
-      return classifyKidsWorldlyCategory(`${rawAxis || ""} ${extraContext || ""}`.trim());
+    function simplifyKidsAxis(rawAxis) {
+      return classifyKidsWorldlyCategory(rawAxis);
     }
 
-    function normalizeCategoryName(rawCat, isKidsBank = false, extraContext = "") {
+    function normalizeCategoryName(rawCat, isKidsBank = false) {
       if (!rawCat || typeof rawCat !== "string") {
-        return isKidsBank ? classifyKidsWorldlyCategory(extraContext) : "العقيدة والتوحيد";
+        return isKidsBank ? "العلوم اليومية" : "العقيدة والتوحيد";
       }
       if (isKidsBank || KIDS_TOPICS.includes(rawCat.trim())) {
-        return classifyKidsWorldlyCategory(`${rawCat} ${extraContext}`.trim());
+        return classifyKidsWorldlyCategory(rawCat);
       }
 
-      const cleaned = normalizeArabicForMatch(rawCat)
+      const cleaned = rawCat
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
         .replace(/[ ﷺ•\-–—|:/]+/g, " ")
         .replace(/\s+/g, " ")
-        .trim();
+        .trim()
+        .toLowerCase();
 
       if (cleaned.includes("عقيد") || cleaned.includes("توحيد") || cleaned.includes("ايمان")) {
         return "العقيدة والتوحيد";
@@ -1626,8 +1611,8 @@
         return "التاريخ الإسلامي";
       }
 
-      if (/فلك|حيوان|طبيع|جسم|انسان|ارض|طقس|يوميه|دين/.test(cleaned)) {
-        return classifyKidsWorldlyCategory(`${rawCat} ${extraContext}`.trim());
+      if (/فلك|حيوان|طبيع|جسم|انسان|ارض|طقس|يوميه/.test(cleaned)) {
+        return classifyKidsWorldlyCategory(rawCat);
       }
 
       return "العقيدة والتوحيد";
@@ -1635,7 +1620,7 @@
 
     function getBankTitle(key) {
       if (key === "q2") return "المجموعة الثانية";
-      if (key === "qkids") return "مسابقة الأطفال";
+      if (key === "qkids") return "Json Kids";
       return "المجموعة الأولى";
     }
 
@@ -1660,10 +1645,10 @@
       const map = new Map();
       KIDS_TOPICS.forEach(t => map.set(t, 0));
       kidsBank.forEach(q => {
-        const simpleAxis = classifyKidsWorldlyCategory(`${q.category || ""} ${q.kidsAxis || ""} ${q.axis || ""} ${q.q || ""}`);
+        const simpleAxis = classifyKidsWorldlyCategory(q.category || q.kidsAxis || q.axis);
         map.set(simpleAxis, (map.get(simpleAxis) || 0) + 1);
       });
-      return KIDS_TOPICS.map(t => [t, map.get(t) || 0]);
+      return Array.from(map.entries());
     }
 
     function renderKidsAxesUI() {
@@ -1675,7 +1660,7 @@
       if (welcomePanel) welcomePanel.classList.toggle("show", isKids);
       if (mainPanel) mainPanel.classList.toggle("show", isKids);
       if (infoLabel) {
-        infoLabel.textContent = isKids ? "المعلومة والمرجع:" : "المعلومة والمرجع الشرعي:";
+        infoLabel.textContent = isKids ? "المعلومة والمرجع العلمي:" : "المعلومة والمرجع الشرعي:";
       }
       if (!isKids) return;
 
@@ -1683,12 +1668,12 @@
       const totalKids = axes.reduce((acc, [, c]) => acc + c, 0);
       const summaryEl = document.getElementById("kidsAxesSummary");
       if (summaryEl) {
-        summaryEl.textContent = `${axes.length} قوائم • ${totalKids} سؤال`;
+        summaryEl.textContent = `${axes.length} محاور علوم دنيوية • ${totalKids} سؤال`;
       }
 
       const activeLabelEl = document.getElementById("mainKidsAxisActiveLabel");
       if (activeLabelEl) {
-        activeLabelEl.textContent = `القائمة: ${selectedKidsAxis}`;
+        activeLabelEl.textContent = `المحور: ${selectedKidsAxis}`;
       }
 
       const buildChips = (containerId) => {
@@ -1900,7 +1885,7 @@
       if (quickBtn) {
         const shortName = selectedQuestionnaire === "q2"
           ? "الثانية"
-          : (selectedQuestionnaire === "qkids" ? "مسابقة الأطفال" : "الأولى");
+          : (selectedQuestionnaire === "qkids" ? "Json Kids" : "الأولى");
         quickBtn.textContent = `🔀 المجموعة: ${shortName}`;
       }
       if (quickKidsBtn) {
@@ -2227,24 +2212,24 @@
 
       const isKidsItem = Boolean(meta.isKidsBank)
         || KIDS_TOPICS.includes(String(item.category || "").trim())
-        || KIDS_TOPICS.includes(classifyKidsWorldlyCategory(`${item.axis || ""} ${item.topic || ""} ${rawQ}`));
+        || KIDS_TOPICS.includes(classifyKidsWorldlyCategory(item.axis || item.topic || ""));
 
       const rawAxis = typeof (item.axis ?? item.topic ?? item.subCategory) === "string" && String(item.axis ?? item.topic ?? item.subCategory).trim()
         ? String(item.axis ?? item.topic ?? item.subCategory).trim()
         : (meta.topicName || (isKidsItem ? "العلوم اليومية" : "العقيدة والتوحيد"));
 
-      const kidsAxis = simplifyKidsAxis(rawAxis, `${item.category || ""} ${rawQ}`);
+      const kidsAxis = simplifyKidsAxis(rawAxis);
 
       const rawCategory = typeof item.category === "string" && item.category.trim()
         ? item.category.trim()
         : (meta.topicName || rawAxis || (isKidsItem ? "العلوم اليومية" : "العقيدة والتوحيد"));
-      const category = normalizeCategoryName(rawCategory, isKidsItem, `${rawAxis} ${rawQ}`);
+      const category = normalizeCategoryName(rawCategory, isKidsItem);
 
       const link = cleanLink(item.link || item.url || item.referenceLink || "");
       const noteRaw = item.note ?? item.explanation ?? item.reference ?? item.source;
       const note = typeof noteRaw === "string" && noteRaw.trim()
         ? noteRaw.trim()
-        : (link ? `المرجع: ${link}` : (isKidsItem ? "المرجع: المصادر المبسطة لمسابقة الأطفال." : "المرجع: المصادر الإسلامية المعتمدة."));
+        : (link ? `المرجع: ${link}` : (isKidsItem ? "المرجع: المصادر العلمية المبسطة للأطفال." : "المرجع: المصادر الإسلامية المعتمدة."));
 
       return {
         id: item.id ? String(item.id) : `q_${String(index + 1).padStart(4, "0")}`,
@@ -2417,7 +2402,7 @@
     function getMatchingBankPool(tierNum, cat) {
       return QUESTIONS_BANK.filter(q => {
         const matchesTier = q.tier === tierNum;
-        const matchesCat = cat === "الكل" || q.category === cat || q.kidsAxis === cat;
+        const matchesCat = cat === "الكل" || q.category === cat;
         const matchesKidsAxis = !isKidsModeActive()
           || selectedKidsAxis === "الكل"
           || (q.category === selectedKidsAxis || q.kidsAxis === selectedKidsAxis);
@@ -2495,7 +2480,7 @@
 
       let selected = [...unseenCat].slice(0, desiredCount);
 
-      if (selected.length < desiredCount && !(isKidsModeActive() && selectedKidsAxis !== "الكل")) {
+      if (selected.length < desiredCount) {
         const otherUnseenTier = shuffle(
           QUESTIONS_BANK.filter(
             q => q.tier === tierNum && !seenMap[q.id] && !selected.some(s => s.id === q.id)
@@ -2509,7 +2494,7 @@
         selected = [...selected, ...fillerSeen].slice(0, desiredCount);
       }
 
-      if (selected.length < desiredCount && !(isKidsModeActive() && selectedKidsAxis !== "الكل")) {
+      if (selected.length < desiredCount) {
         const remaining = shuffle(
           QUESTIONS_BANK.filter(q => !selected.some(s => s.id === q.id))
         );
@@ -2960,14 +2945,14 @@
       const isKids = isKidsModeActive();
 
       const axisSuffix = isKids && selectedKidsAxis !== "الكل"
-        ? ` • القائمة: ${selectedKidsAxis}`
+        ? ` • محور: ${selectedKidsAxis}`
         : "";
 
       document.getElementById("mainBannerTitle").textContent = isKids
-        ? "مِشكاة المعرفة • مسابقة الأطفال"
+        ? "مِشكاة المعرفة • محاور العلوم الدنيوية للأطفال"
         : "مِشكاة المعرفة • الموسوعة الإسلامية الشاملة";
       document.getElementById("footerSubTitle").textContent = isKids
-        ? "مسابقة الأطفال: العلوم الدينية، علوم الأرض، العلوم والفلك، وباقي المحاور"
+        ? "محاور مستقلة للأطفال في الفلك، الطبيعة، جسم الإنسان، الأرض والطقس، والعلوم اليومية"
         : "موسوعة تفاعلية شاملة في العلوم الإسلامية";
       document.getElementById("bankSizeSub").textContent = sourceReady
         ? `عدد الأسئلة المتوفرة: ${QUESTIONS_BANK.length} سؤال${axisSuffix} • الحصة: ${TARGET_SESSION_TOTAL} سؤال`
