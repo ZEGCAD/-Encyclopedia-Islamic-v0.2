@@ -975,7 +975,7 @@
 
     .cat-dock {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
@@ -993,7 +993,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-width: 150px;
+      min-width: 160px;
     }
     .cat-card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.25); }
     .cat-card.active {
@@ -1063,6 +1063,22 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
+    .cat-cw-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 9px;
+      padding: 3px 7px;
+    }
+
+    .cw-correct { color: #6ee7b7; }
+    .cw-wrong { color: #fda4af; }
 
     .tri-bar {
       height: 6px;
@@ -1641,6 +1657,14 @@
       }
 
       return "العقيدة والتوحيد";
+    }
+
+    function resolveCanonicalTopicKey(rawCategory, rawKidsAxis = "", extraText = "") {
+      const combined = `${rawCategory || ""} ${rawKidsAxis || ""} ${extraText || ""}`.trim();
+      if (isKidsModeActive() || KIDS_TOPICS.includes(String(rawCategory || "").trim()) || KIDS_TOPICS.includes(String(rawKidsAxis || "").trim())) {
+        return classifyKidsWorldlyCategory(combined);
+      }
+      return normalizeCategoryName(rawCategory || rawKidsAxis, false, extraText);
     }
 
     function getBankTitle(key) {
@@ -2249,7 +2273,7 @@
       const rawCategory = typeof item.category === "string" && item.category.trim()
         ? item.category.trim()
         : (meta.topicName || rawAxis || (isKidsItem ? "العلوم اليومية" : "العقيدة والتوحيد"));
-      const category = normalizeCategoryName(rawCategory, isKidsItem, `${rawAxis} ${rawQ}`);
+      const category = resolveCanonicalTopicKey(rawCategory, kidsAxis, `${rawAxis} ${rawQ}`);
 
       const link = cleanLink(item.link || item.url || item.referenceLink || "");
       const noteRaw = item.note ?? item.explanation ?? item.reference ?? item.source;
@@ -2428,10 +2452,11 @@
     function getMatchingBankPool(tierNum, cat) {
       return QUESTIONS_BANK.filter(q => {
         const matchesTier = q.tier === tierNum;
-        const matchesCat = cat === "الكل" || q.category === cat || q.kidsAxis === cat;
+        const canonicalCat = resolveCanonicalTopicKey(q.category, q.kidsAxis, `${q.axis || ""} ${q.q || ""}`);
+        const matchesCat = cat === "الكل" || canonicalCat === cat || q.category === cat || q.kidsAxis === cat;
         const matchesKidsAxis = !isKidsModeActive()
           || selectedKidsAxis === "الكل"
-          || (q.category === selectedKidsAxis || q.kidsAxis === selectedKidsAxis);
+          || (canonicalCat === selectedKidsAxis || q.category === selectedKidsAxis || q.kidsAxis === selectedKidsAxis);
         return matchesTier && matchesCat && matchesKidsAxis;
       });
     }
@@ -2568,9 +2593,7 @@
             iframe.style.display = "none";
             fallback.classList.add("show");
           }
-        } catch (e) {
-          // إطار خارجي مقيّد الوصول عبر JS لكنه قد يكون محملاً بنجاح
-        }
+        } catch (e) {}
       }, 4500);
     }
 
@@ -2842,13 +2865,18 @@
       return "المستوى 1 • تأسيسي";
     }
 
+    function recordMatchesTopicKey(record, topicKey) {
+      const recKey = resolveCanonicalTopicKey(record.category, record.kidsAxis, record.questionText || "");
+      return recKey === topicKey || record.category === topicKey || record.kidsAxis === topicKey;
+    }
+
     function renderTopicsBreakdown() {
       const grid = document.getElementById("topicsBreakdownGrid");
       if (!grid) return;
       grid.innerHTML = "";
 
       getActiveTopicsList().forEach(topicName => {
-        const topicRecords = session.answeredRecords.filter(r => r.category === topicName);
+        const topicRecords = session.answeredRecords.filter(r => recordMatchesTopicKey(r, topicName));
         const card = document.createElement("div");
         card.className = "topic-level-card";
 
@@ -2856,7 +2884,7 @@
           card.innerHTML = `
             <div class="topic-level-name">${topicName}</div>
             <div class="topic-level-badge">المستوى 1 • النسبة: 0%</div>
-            <div class="topic-level-meta">الأسئلة المجاب عليها: 0 • صحيح: 0 • خاطئ: 0 • متوسط الوقت: 0ث (0%)</div>
+            <div class="topic-level-meta">الأسئلة المجاب عليها: 0 • صحيح: 0 • خطأ: 0 • متوسط الوقت: 0ث (0%)</div>
           `;
         } else {
           const m = computeRecordsMetrics(topicRecords);
@@ -2864,7 +2892,7 @@
           card.innerHTML = `
             <div class="topic-level-name">${topicName}</div>
             <div class="topic-level-badge">${levelLabel} • النسبة: ${m.pct}%</div>
-            <div class="topic-level-meta">الأسئلة المجاب عليها: ${topicRecords.length} • صحيح: ${m.correctCount} • خاطئ: ${m.wrongCount} • متوسط الوقت: ${m.avgResponseSec}ث (${m.timePctOfWindow}%)</div>
+            <div class="topic-level-meta">الأسئلة المجاب عليها: ${topicRecords.length} • صحيح: ${m.correctCount} • خطأ: ${m.wrongCount} • متوسط الوقت: ${m.avgResponseSec}ث (${m.timePctOfWindow}%)</div>
           `;
         }
         grid.appendChild(card);
@@ -2888,6 +2916,7 @@
       if (!q || !cfg) return;
 
       const responseSec = getElapsedResponseSeconds();
+      const canonicalCat = resolveCanonicalTopicKey(q.category, q.kidsAxis, `${q.axis || ""} ${q.q || ""}`);
       const correctAnswerText = q.options[q.answerIndex];
       const optsBox = document.getElementById("optionsContainer");
       if (optsBox) {
@@ -2901,7 +2930,9 @@
         ok: false,
         overtimeSec: RED_TIME,
         tier: cfg.tier,
-        category: q.category,
+        category: canonicalCat,
+        kidsAxis: q.kidsAxis || canonicalCat,
+        questionText: q.q,
         responseSec
       });
       session.score = Math.max(0, session.score - 5);
@@ -3075,11 +3106,27 @@
     function getCategoryDockStats(catKey) {
       if (catKey === "الكل") {
         const m = computeRecordsMetrics(session.answeredRecords);
-        return { answeredCount: session.answeredRecords.length, pct: m.pct, greenPct: m.greenPct, yellowPct: m.yellowPct, redPct: m.redPct };
+        return {
+          answeredCount: session.answeredRecords.length,
+          correctCount: m.correctCount,
+          wrongCount: m.wrongCount,
+          pct: m.pct,
+          greenPct: m.greenPct,
+          yellowPct: m.yellowPct,
+          redPct: m.redPct
+        };
       }
-      const topicRecords = session.answeredRecords.filter(r => r.category === catKey);
+      const topicRecords = session.answeredRecords.filter(r => recordMatchesTopicKey(r, catKey));
       const m = computeRecordsMetrics(topicRecords);
-      return { answeredCount: topicRecords.length, pct: m.pct, greenPct: m.greenPct, yellowPct: m.yellowPct, redPct: m.redPct };
+      return {
+        answeredCount: topicRecords.length,
+        correctCount: m.correctCount,
+        wrongCount: m.wrongCount,
+        pct: m.pct,
+        greenPct: m.greenPct,
+        yellowPct: m.yellowPct,
+        redPct: m.redPct
+      };
     }
 
     function renderCategoryDock() {
@@ -3106,6 +3153,10 @@
           <div class="cat-name-row">
             <span class="cat-name">${c.label}</span>
             <span class="cat-ans-count">مجاب: ${stats.answeredCount}</span>
+          </div>
+          <div class="cat-cw-row">
+            <span class="cw-correct">صحيح: ${stats.correctCount}</span>
+            <span class="cw-wrong">خطأ: ${stats.wrongCount}</span>
           </div>
           <div class="tri-bar">
             <div class="tri-seg-green" style="width:${hasAnswers ? stats.greenPct : 0}%"></div>
@@ -3138,9 +3189,10 @@
       const cfg = TIER_CONFIG[session.tierIndex];
       if (!q || !cfg) return;
 
+      const canonicalCat = resolveCanonicalTopicKey(q.category, q.kidsAxis, `${q.axis || ""} ${q.q || ""}`);
       const activeMeta = getActiveCategoriesMeta();
-      const metaCat = activeMeta.find(m => m.key === q.category) || activeMeta[0];
-      const badgeLabel = q.category || (isKidsModeActive() ? q.kidsAxis : "العقيدة والتوحيد");
+      const metaCat = activeMeta.find(m => m.key === canonicalCat) || activeMeta[0];
+      const badgeLabel = canonicalCat || (isKidsModeActive() ? q.kidsAxis : "العقيدة والتوحيد");
       document.getElementById("catBadgeText").textContent = badgeLabel;
 
       const wrap = document.getElementById("catBadgeIconWrap");
@@ -3179,7 +3231,6 @@
           session.answeredCurrent = true;
           const delayUsed = timerPhase === "red" ? redElapsedSec : 0;
           const responseSec = getElapsedResponseSeconds();
-          const isRushed = responseSec < MIN_THINK_SECONDS;
           stopTimer();
 
           optsBox.querySelectorAll(".choice-tile").forEach((b, i) => {
@@ -3192,9 +3243,13 @@
             ok: opt.isCorrect,
             overtimeSec: delayUsed,
             tier: cfg.tier,
-            category: q.category,
+            category: canonicalCat,
+            kidsAxis: q.kidsAxis || canonicalCat,
+            questionText: q.q,
             responseSec
           });
+
+          const isRushed = responseSec < MIN_THINK_SECONDS;
 
           if (opt.isCorrect) {
             const basePts = Math.max(2, (cfg.tier * 5) - delayUsed);
