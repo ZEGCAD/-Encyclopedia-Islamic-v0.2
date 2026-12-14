@@ -132,6 +132,7 @@
       font-weight: 900;
       background: linear-gradient(90deg, #ffffff, #6ee7b7, #fcd34d);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
@@ -430,6 +431,7 @@
       font-weight: 900;
       background: linear-gradient(90deg, #ffffff, #6ee7b7, #fcd34d);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
@@ -505,6 +507,7 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
+      border-radius: 50%;
     }
 
     .timer-ring-wrap svg { transform: rotate(-90deg); width: 58px; height: 58px; }
@@ -972,7 +975,7 @@
 
     .cat-dock {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
@@ -990,7 +993,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-width: 145px;
+      min-width: 150px;
     }
     .cat-card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.25); }
     .cat-card.active {
@@ -1034,6 +1037,13 @@
       color: #7dd3fc;
     }
 
+    .cat-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
     .cat-name {
       font-size: 0.82rem;
       font-weight: 800;
@@ -1041,6 +1051,17 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .cat-ans-count {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 6px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tri-bar {
@@ -1106,6 +1127,7 @@
       font-weight: 900;
       background: linear-gradient(90deg, #fff, #6ee7b7, #fcd34d);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .logo-sub { font-size: 0.78rem; color: var(--muted); }
@@ -1213,7 +1235,6 @@
           </button>
         </div>
 
-        <!-- عرض مبسط لقوائم مسابقة الأطفال -->
         <div class="kids-axes-panel" id="kidsAxesPanel">
           <div class="kids-axes-header">
             <span>🧒 قوائم مسابقة الأطفال (اختر القائمة أو ابدأ بالكل):</span>
@@ -1238,7 +1259,7 @@
     </div>
   </div>
 
-  <!-- بوب أب موني ديناميكي يعرض إعدادات الصوت حسب النظام المكتشف فقط -->
+  <!-- بوب أب ديناميكي يعرض إعدادات الصوت حسب النظام المكتشف فقط -->
   <div class="voice-modal-backdrop" id="voiceSetupModal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
     <div class="voice-modal-card">
       <div class="voice-modal-title">
@@ -1343,7 +1364,7 @@
             <span class="tag-chip" id="overtimeBadge" style="display:none;">العداد الأحمر: 30ث</span>
           </div>
 
-          <div class="timer-ring-wrap" id="timerRingWrap" title="انقر لإيقاف أو تشغيل المؤقت">
+          <div class="timer-ring-wrap" id="timerRingWrap" role="button" tabindex="0" title="انقر لتبديل وضع المؤقت (مؤقت 30ث / وقت حر)">
             <svg viewBox="0 0 58 58">
               <circle class="timer-bg" cx="29" cy="29" r="22"></circle>
               <circle class="timer-fg" id="timerCircle" cx="29" cy="29" r="22"></circle>
@@ -1412,7 +1433,6 @@
         </div>
       </div>
 
-      <!-- شريط مبسط لقوائم مسابقة الأطفال عند تفعيلها -->
       <div class="kids-axes-panel" id="mainKidsAxesPanel">
         <div class="kids-axes-header">
           <span>🧒 قوائم مسابقة الأطفال:</span>
@@ -1490,7 +1510,6 @@
       "التاريخ الإسلامي"
     ];
 
-    // القائمة الأولى لمسابقة الأطفال وتشمل العلوم الدينية، علوم الأرض، العلوم والفلك، وباقي المحاور
     const KIDS_TOPICS = [
       "العلوم الدينية",
       "علوم الأرض",
@@ -1560,12 +1579,6 @@
       return /علوم دينيه|دينيه|ديني|عقيد|توحيد|ايمان|شرك|قدر|اخره|ملائك|كتب|رسل|صحابه|ال البيت|جماعه|بدع|عباد|فق|صلاه|زكاه|صيام|حج|طهار|قران|سوره|تفسير|تجويد|بقره|عمران|نساء|مائده|انعام|اعراف|انفال|توبه|يونس|هود|يوسف|رعد|ابراهيم|حجر|نحل|اسراء|كهف|مريم|طه|انبياء|مؤمنون|نور|فرقان|شعراء|نمل|قصص|عنكبوت|روم|لقمان|سجده|احزاب|سبا|فاطر|يس|صافات|زمر|غافر|سيره|نبوي|تاريخ اسلامي|غزو|صحابي/.test(lower);
     }
 
-    function isKidsEarthScienceText(rawText) {
-      const lower = normalizeArabicForMatch(rawText);
-      return /علوم الارض|ارض|طقس|مطر|ثلج|رياح|عاصف|مناخ|نهر|بحر|محيط|بركان|هضبه|مضيق|شبه جزيره|صخور|رسوبيه|ناريه|متحوله|طبقات الارض|تروبوسفير|مد وجزر|تجويه|تعريه|زلزال|تكتون/.test(lower);
-    }
-
-    // تصنيف مخصص لمسابقة الأطفال يشمل العلوم الدينية وعلوم الأرض والعلوم والفلك وباقي المحاور
     function classifyKidsWorldlyCategory(rawText) {
       const text = String(rawText || "").trim();
       const lower = normalizeArabicForMatch(text);
@@ -1649,6 +1662,7 @@
     let redElapsedSec = 0;
     let questionShownAt = 0;
     let timerInterval = null;
+    let refLoadTimeout = null;
     let seenMap = {};
     let isAdvancingQuestion = false;
     let lastAnswerWasCorrect = true;
@@ -2443,9 +2457,7 @@
         const startIdx = t === session.tierIndex ? session.qInTierIndex : 0;
         const needed = Math.max(0, cfg.count - startIdx);
         if (needed > 0) {
-          const freshPool = pickQuestionsForTier(cfg.tier, needed + alreadyInSessionIds.size, session.category)
-            .filter(q => !alreadyInSessionIds.has(q.id))
-            .slice(0, needed);
+          const freshPool = pickQuestionsForTier(cfg.tier, needed, session.category, alreadyInSessionIds);
           freshPool.forEach(q => alreadyInSessionIds.add(q.id));
           const keptPrefix = (session.queues[t] || []).slice(0, startIdx);
           session.queues[t] = [...keptPrefix, ...freshPool];
@@ -2484,12 +2496,13 @@
       loadCurrentTierQuestion();
     }
 
-    function pickQuestionsForTier(tierNum, desiredCount, cat) {
+    function pickQuestionsForTier(tierNum, desiredCount, cat, excludedIds = new Set()) {
       if (!QUESTIONS_BANK.length) return [];
 
       const byTierCat = getMatchingBankPool(tierNum, cat);
-      const unseenCat = shuffle(byTierCat.filter(q => !seenMap[q.id]));
-      const seenCatOldestFirst = byTierCat
+      const notExcludedTierCat = byTierCat.filter(q => !excludedIds.has(q.id));
+      const unseenCat = shuffle(notExcludedTierCat.filter(q => !seenMap[q.id]));
+      const seenCatOldestFirst = notExcludedTierCat
         .filter(q => Boolean(seenMap[q.id]))
         .sort((a, b) => (seenMap[a.id] || 0) - (seenMap[b.id] || 0));
 
@@ -2498,7 +2511,7 @@
       if (selected.length < desiredCount && !(isKidsModeActive() && selectedKidsAxis !== "الكل")) {
         const otherUnseenTier = shuffle(
           QUESTIONS_BANK.filter(
-            q => q.tier === tierNum && !seenMap[q.id] && !selected.some(s => s.id === q.id)
+            q => q.tier === tierNum && !excludedIds.has(q.id) && !seenMap[q.id] && !selected.some(s => s.id === q.id)
           )
         );
         selected = [...selected, ...otherUnseenTier].slice(0, desiredCount);
@@ -2511,15 +2524,24 @@
 
       if (selected.length < desiredCount && !(isKidsModeActive() && selectedKidsAxis !== "الكل")) {
         const remaining = shuffle(
-          QUESTIONS_BANK.filter(q => !selected.some(s => s.id === q.id))
+          QUESTIONS_BANK.filter(q => !excludedIds.has(q.id) && !selected.some(s => s.id === q.id))
         );
         selected = [...selected, ...remaining].slice(0, desiredCount);
+      }
+
+      if (selected.length < desiredCount) {
+        const fallbackPool = shuffle(QUESTIONS_BANK.filter(q => !selected.some(s => s.id === q.id)));
+        selected = [...selected, ...fallbackPool].slice(0, desiredCount);
       }
 
       return shuffle(selected);
     }
 
     function closeRefModal() {
+      if (refLoadTimeout) {
+        clearTimeout(refLoadTimeout);
+        refLoadTimeout = null;
+      }
       const modal = document.getElementById("refModalBackdrop");
       const iframe = document.getElementById("refIframe");
       modal.classList.remove("open");
@@ -2530,6 +2552,8 @@
       stopSpeaking();
       const cleaned = cleanLink(linkUrl);
       if (!cleaned) return;
+      if (refLoadTimeout) clearTimeout(refLoadTimeout);
+
       const modal = document.getElementById("refModalBackdrop");
       const urlBar = document.getElementById("refModalUrl");
       const iframe = document.getElementById("refIframe");
@@ -2539,9 +2563,32 @@
       iframe.style.display = "block";
       iframe.src = cleaned;
       modal.classList.add("open");
+
+      refLoadTimeout = setTimeout(() => {
+        try {
+          const href = iframe.contentWindow && iframe.contentWindow.location && iframe.contentWindow.location.href;
+          if (!href || href === "about:blank") {
+            iframe.style.display = "none";
+            fallback.classList.add("show");
+          }
+        } catch (e) {
+          // إطار خارجي مقيّد الوصول عبر JS لكنه قد يكون محملاً بنجاح
+        }
+      }, 4500);
     }
 
+    document.getElementById("refIframe").addEventListener("load", () => {
+      if (refLoadTimeout) {
+        clearTimeout(refLoadTimeout);
+        refLoadTimeout = null;
+      }
+    });
+
     document.getElementById("refIframe").addEventListener("error", () => {
+      if (refLoadTimeout) {
+        clearTimeout(refLoadTimeout);
+        refLoadTimeout = null;
+      }
       document.getElementById("refIframe").style.display = "none";
       document.getElementById("refFallback").classList.add("show");
     });
@@ -2657,7 +2704,12 @@
         return;
       }
 
-      session.queues = TIER_CONFIG.map(cfg => pickQuestionsForTier(cfg.tier, cfg.count, cat));
+      const usedIds = new Set();
+      session.queues = TIER_CONFIG.map(cfg => {
+        const picked = pickQuestionsForTier(cfg.tier, cfg.count, cat, usedIds);
+        picked.forEach(item => usedIds.add(item.id));
+        return picked;
+      });
       session.totalQuestionsInSession = TARGET_SESSION_TOTAL;
 
       document.getElementById("summaryCard").classList.remove("show");
@@ -2907,19 +2959,12 @@
       }, 1000);
     }
 
-    function startTimer() {
+    function runTimerLoop() {
       stopTimer();
-      timerPhase = "green";
-      timeLeft = GREEN_TIME;
-      redElapsedSec = 0;
-
       const circle = document.getElementById("timerCircle");
       const text = document.getElementById("timerText");
       const overBadge = document.getElementById("overtimeBadge");
       const circumference = 138;
-
-      text.classList.remove("red-overtime");
-      overBadge.style.display = "none";
 
       if (!session.timerOn) {
         text.textContent = "∞";
@@ -2928,9 +2973,45 @@
         return;
       }
 
+      if (timerPhase === "red") {
+        circle.style.stroke = "#f43f5e";
+        circle.style.strokeDashoffset = circumference * (1 - timeLeft / RED_TIME);
+        text.classList.add("red-overtime");
+        text.textContent = timeLeft;
+        overBadge.style.display = "inline-block";
+        overBadge.className = "tag-chip overtime";
+        overBadge.textContent = `العداد الأحمر: ${timeLeft}ث`;
+
+        timerInterval = setInterval(() => {
+          if (session.answeredCurrent || session.finished || welcomeOpen) {
+            stopTimer();
+            return;
+          }
+          if (timeLeft > 1) {
+            timeLeft -= 1;
+            redElapsedSec += 1;
+            text.textContent = timeLeft;
+            circle.style.strokeDashoffset = circumference * (1 - timeLeft / RED_TIME);
+            overBadge.textContent = `العداد الأحمر: ${timeLeft}ث`;
+            playTone("redTick");
+          } else {
+            timeLeft = 0;
+            redElapsedSec = RED_TIME;
+            text.textContent = "0";
+            circle.style.strokeDashoffset = circumference;
+            overBadge.textContent = "انتهى العداد الأحمر";
+            stopTimer();
+            handleTimeoutWrong();
+          }
+        }, 1000);
+        return;
+      }
+
+      text.classList.remove("red-overtime");
+      overBadge.style.display = "none";
       text.textContent = timeLeft;
-      circle.style.strokeDashoffset = 0;
-      circle.style.stroke = "#10b981";
+      circle.style.strokeDashoffset = circumference * (1 - timeLeft / GREEN_TIME);
+      circle.style.stroke = timeLeft <= 5 ? "#f59e0b" : "#10b981";
 
       timerInterval = setInterval(() => {
         if (session.answeredCurrent || session.finished || welcomeOpen) {
@@ -2950,6 +3031,14 @@
           enterRedCountdown();
         }
       }, 1000);
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerPhase = "green";
+      timeLeft = GREEN_TIME;
+      redElapsedSec = 0;
+      runTimerLoop();
     }
 
     function updateHUD() {
@@ -3006,6 +3095,7 @@
         const hasAnswers = stats.answeredCount > 0;
 
         const card = document.createElement("button");
+        card.type = "button";
         card.className = `cat-card ${isKids ? "kids-cat-card" : ""} ${session.category === c.key ? "active" : ""}`;
         const iconHtml = isKids && c.emoji
           ? `<span style="font-size:1.05rem;line-height:1;">${c.emoji}</span>`
@@ -3016,7 +3106,10 @@
             <span class="cat-icon">${iconHtml}</span>
             <span class="cat-pct-pill">${stats.pct}%</span>
           </div>
-          <div class="cat-name">${c.label}</div>
+          <div class="cat-name-row">
+            <span class="cat-name">${c.label}</span>
+            <span class="cat-ans-count">مجاب: ${stats.answeredCount}</span>
+          </div>
           <div class="tri-bar">
             <div class="tri-seg-green" style="width:${hasAnswers ? stats.greenPct : 0}%"></div>
             <div class="tri-seg-yellow" style="width:${hasAnswers ? stats.yellowPct : 0}%"></div>
@@ -3077,6 +3170,7 @@
 
       shuffled.forEach((opt, idx) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "choice-tile";
         btn.dataset.isCorrect = opt.isCorrect ? "1" : "0";
         btn.innerHTML = `
@@ -3245,10 +3339,18 @@
     document.getElementById("timerToggleBtn").addEventListener("click", () => {
       session.timerOn = !session.timerOn;
       updateHUD();
-      if (!welcomeOpen && !session.finished) startTimer();
+      if (!welcomeOpen && !session.finished && !session.answeredCurrent) runTimerLoop();
     });
-    document.getElementById("timerRingWrap").addEventListener("click", () => {
+
+    const timerRingEl = document.getElementById("timerRingWrap");
+    timerRingEl.addEventListener("click", () => {
       document.getElementById("timerToggleBtn").click();
+    });
+    timerRingEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        document.getElementById("timerToggleBtn").click();
+      }
     });
 
     document.addEventListener("keydown", (e) => {
@@ -3273,7 +3375,7 @@
         document.getElementById("popupNextBtn").click();
         return;
       }
-      if (!popupOpen && ["1", "2", "3"].includes(e.key)) {
+      if (!popupOpen && ["1", "2", "3", "4"].includes(e.key)) {
         const idx = Number(e.key) - 1;
         const btns = document.querySelectorAll("#optionsContainer .choice-tile");
         if (btns[idx] && !btns[idx].disabled) btns[idx].click();
