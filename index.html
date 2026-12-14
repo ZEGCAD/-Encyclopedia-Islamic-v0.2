@@ -1214,7 +1214,7 @@
       <div class="welcome-block">
         <div class="welcome-block-title">❖ ما هو هذا التطبيق؟</div>
         <div class="welcome-block-text">
-          تطبيق معرفي وتفاعلي يضم أسئلة متنوعة وموثّقة في المحاور الإسلامية للكبار، ومحاور مستقلة ومبسطة لمسابقة الأطفال (العلوم الدينية، علوم الأرض، العلوم والفلك، الطبيعة والحيوانات، جسم الإنسان، والعلوم اليومية)، مع عرض الجواب الصحيح والمعلومة والمرجع بعد كل سؤال.
+          تطبيق معرفي وتفاعلي يضم أسئلة متنوعة وموثّقة في المحاور الإسلامية للكبار (العقيدة والتوحيد، العبادات والفقه، القرآن وعلومه، السيرة النبوية، والتاريخ الإسلامي)، ومحاور مستقلة ومبسطة لمسابقة الأطفال، مع عرض الجواب الصحيح والمعلومة والمرجع بعد كل سؤال.
         </div>
       </div>
 
@@ -1300,7 +1300,7 @@
       </div>
 
       <div class="popup-info-box">
-        <div class="popup-info-label" id="popupInfoLabel">المعلومة والمرجع العلمي:</div>
+        <div class="popup-info-label" id="popupInfoLabel">المعلومة والمرجع الشرعي:</div>
         <div class="popup-info-text" id="popupNoteText"></div>
         <button type="button" class="popup-ref-btn" id="openRefModalBtn">📖 فتح التفسير والمرجع هنا</button>
       </div>
@@ -1627,7 +1627,7 @@
       const text = String(rawCat || "").trim();
       if (ISLAMIC_TOPICS.includes(text)) return text;
 
-      const cleaned = normalizeArabicForMatch(`${text} ${extraContext}`)
+      const cleaned = normalizeArabicForMatch(text)
         .replace(/[ ﷺ•\-–—|:/]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
@@ -1648,26 +1648,45 @@
         return "التاريخ الإسلامي";
       }
 
+      const contextCleaned = normalizeArabicForMatch(extraContext);
+      if (contextCleaned.includes("عقيد") || contextCleaned.includes("توحيد")) {
+        return "العقيدة والتوحيد";
+      }
+      if (contextCleaned.includes("عباد") || contextCleaned.includes("فق") || contextCleaned.includes("صلاه") || contextCleaned.includes("زكاه") || contextCleaned.includes("صيام") || contextCleaned.includes("حج")) {
+        return "العبادات والفقه";
+      }
+      if (contextCleaned.includes("قران") || contextCleaned.includes("سوره") || contextCleaned.includes("تفسير")) {
+        return "القرآن وعلومه";
+      }
+      if (contextCleaned.includes("سير") || contextCleaned.includes("نبو") || contextCleaned.includes("رسول")) {
+        return "السيرة النبوية";
+      }
+      if (contextCleaned.includes("تاريخ") || contextCleaned.includes("خلاف") || contextCleaned.includes("صحابه")) {
+        return "التاريخ الإسلامي";
+      }
+
       return "العقيدة والتوحيد";
     }
 
     function normalizeCategoryName(rawCat, isKidsBank = false, extraContext = "") {
-      if (!rawCat || typeof rawCat !== "string") {
-        return isKidsBank ? classifyKidsWorldlyCategory(extraContext) : "العقيدة والتوحيد";
-      }
-      if (isKidsBank || KIDS_TOPICS.includes(rawCat.trim())) {
-        return classifyKidsWorldlyCategory(`${rawCat} ${extraContext}`.trim());
+      if (isKidsBank) {
+        return classifyKidsWorldlyCategory(`${rawCat || ""} ${extraContext || ""}`.trim());
       }
       return normalizeIslamicCategoryName(rawCat, extraContext);
     }
 
     function resolveCanonicalTopicKey(rawCategory, rawKidsAxis = "", extraText = "", forceKids = null) {
       const kidsMode = typeof forceKids === "boolean" ? forceKids : isKidsModeActive();
-      const combined = `${rawCategory || ""} ${rawKidsAxis || ""} ${extraText || ""}`.trim();
-      if (kidsMode || KIDS_TOPICS.includes(String(rawCategory || "").trim()) || KIDS_TOPICS.includes(String(rawKidsAxis || "").trim())) {
-        return classifyKidsWorldlyCategory(combined);
+      if (!kidsMode) {
+        const candidate = ISLAMIC_TOPICS.includes(String(rawCategory || "").trim())
+          ? String(rawCategory || "").trim()
+          : (ISLAMIC_TOPICS.includes(String(rawKidsAxis || "").trim())
+            ? String(rawKidsAxis || "").trim()
+            : rawCategory || rawKidsAxis);
+        return normalizeIslamicCategoryName(candidate, extraText);
       }
-      return normalizeIslamicCategoryName(rawCategory || rawKidsAxis, extraText);
+      const combined = `${rawCategory || ""} ${rawKidsAxis || ""} ${extraText || ""}`.trim();
+      return classifyKidsWorldlyCategory(combined);
     }
 
     function getBankTitle(key) {
@@ -2263,15 +2282,13 @@
         ? rawTier
         : (meta.levelKey ? mapLevelKeyToTier(meta.levelKey, index) : ((index % 4) + 1));
 
-      const isKidsItem = Boolean(meta.isKidsBank)
-        || KIDS_TOPICS.includes(String(item.category || "").trim())
-        || KIDS_TOPICS.includes(classifyKidsWorldlyCategory(`${item.axis || ""} ${item.topic || ""} ${rawQ}`));
+      const isKidsItem = Boolean(meta.isKidsBank);
 
       const rawAxis = typeof (item.axis ?? item.topic ?? item.subCategory) === "string" && String(item.axis ?? item.topic ?? item.subCategory).trim()
         ? String(item.axis ?? item.topic ?? item.subCategory).trim()
         : (meta.topicName || (isKidsItem ? "العلوم اليومية" : "العقيدة والتوحيد"));
 
-      const kidsAxis = simplifyKidsAxis(rawAxis, `${item.category || ""} ${rawQ}`);
+      const kidsAxis = isKidsItem ? simplifyKidsAxis(rawAxis, `${item.category || ""} ${rawQ}`) : "";
 
       const rawCategory = typeof item.category === "string" && item.category.trim()
         ? item.category.trim()
@@ -2456,10 +2473,10 @@
       return QUESTIONS_BANK.filter(q => {
         const matchesTier = q.tier === tierNum;
         const canonicalCat = resolveCanonicalTopicKey(q.category, q.kidsAxis, `${q.axis || ""} ${q.q || ""}`);
-        const matchesCat = cat === "الكل" || canonicalCat === cat || q.category === cat || q.kidsAxis === cat;
+        const matchesCat = cat === "الكل" || canonicalCat === cat;
         const matchesKidsAxis = !isKidsModeActive()
           || selectedKidsAxis === "الكل"
-          || (canonicalCat === selectedKidsAxis || q.category === selectedKidsAxis || q.kidsAxis === selectedKidsAxis);
+          || canonicalCat === selectedKidsAxis;
         return matchesTier && matchesCat && matchesKidsAxis;
       });
     }
@@ -2871,7 +2888,7 @@
     function recordMatchesTopicKey(record, topicKey) {
       const recBankKids = record.bankKey === "qkids";
       const recKey = resolveCanonicalTopicKey(record.category, record.kidsAxis, record.questionText || "", recBankKids);
-      return recKey === topicKey || record.category === topicKey || record.kidsAxis === topicKey;
+      return recKey === topicKey;
     }
 
     function renderTopicsBreakdown() {
@@ -2936,7 +2953,7 @@
         tier: cfg.tier,
         bankKey: selectedQuestionnaire,
         category: canonicalCat,
-        kidsAxis: q.kidsAxis || canonicalCat,
+        kidsAxis: isKidsModeActive() ? (q.kidsAxis || canonicalCat) : "",
         questionText: q.q,
         responseSec
       });
@@ -3197,7 +3214,7 @@
       const canonicalCat = resolveCanonicalTopicKey(q.category, q.kidsAxis, `${q.axis || ""} ${q.q || ""}`);
       const activeMeta = getActiveCategoriesMeta();
       const metaCat = activeMeta.find(m => m.key === canonicalCat) || activeMeta[0];
-      const badgeLabel = canonicalCat || (isKidsModeActive() ? q.kidsAxis : "العقيدة والتوحيد");
+      const badgeLabel = canonicalCat || "العقيدة والتوحيد";
       document.getElementById("catBadgeText").textContent = badgeLabel;
 
       const wrap = document.getElementById("catBadgeIconWrap");
@@ -3250,7 +3267,7 @@
             tier: cfg.tier,
             bankKey: selectedQuestionnaire,
             category: canonicalCat,
-            kidsAxis: q.kidsAxis || canonicalCat,
+            kidsAxis: isKidsModeActive() ? (q.kidsAxis || canonicalCat) : "",
             questionText: q.q,
             responseSec
           });
