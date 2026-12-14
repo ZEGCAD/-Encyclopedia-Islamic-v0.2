@@ -1389,7 +1389,7 @@
         <div id="questionArea">
           <div class="question-row">
             <div class="question-box-text" id="questionText">في انتظار بدء الحصة...</div>
-            <button type="button" class="speak-q-btn" id="speakQuestionBtn" title="قراءة السؤال صوتياً">🔊</button>
+            <button type="button" class="speak-q-btn" id="speakQuestionBtn" title="قراءة السؤال والخيارات صوتياً">🔊</button>
           </div>
           <div class="choices-grid" id="optionsContainer"></div>
 
@@ -1668,13 +1668,6 @@
       return "العقيدة والتوحيد";
     }
 
-    function normalizeCategoryName(rawCat, isKidsBank = false, extraContext = "") {
-      if (isKidsBank) {
-        return classifyKidsWorldlyCategory(`${rawCat || ""} ${extraContext || ""}`.trim());
-      }
-      return normalizeIslamicCategoryName(rawCat, extraContext);
-    }
-
     function resolveCanonicalTopicKey(rawCategory, rawKidsAxis = "", extraText = "", forceKids = null) {
       const kidsMode = typeof forceKids === "boolean" ? forceKids : isKidsModeActive();
       if (!kidsMode) {
@@ -1852,7 +1845,7 @@
       if (btn) {
         btn.classList.toggle("speaking", active);
         btn.textContent = active ? "⏹️" : "🔊";
-        btn.title = active ? "إيقاف القراءة" : "قراءة السؤال صوتياً";
+        btn.title = active ? "إيقاف القراءة" : "قراءة السؤال والخيارات صوتياً";
       }
     }
 
@@ -1886,6 +1879,20 @@
       );
     }
 
+    function formatChoiceOrdinalPrompt(index) {
+      const ordinals = ["واحد", "اثنان", "ثالثاً", "رابعاً", "خامساً"];
+      const label = ordinals[index] || `رقم ${index + 1}`;
+      return `${label}، واش هادي؟`;
+    }
+
+    function cleanSpeechText(rawText) {
+      return String(rawText || "")
+        .replace(/ﷺ/g, "صلى الله عليه وسلم")
+        .replace(/[«»"()]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function speakQuestionOnly(openModalIfMissing = true) {
       if (!("speechSynthesis" in window)) {
         if (openModalIfMissing) openVoiceSetupModal();
@@ -1897,22 +1904,35 @@
       }
       const q = session.currentQuestion;
       if (!q || !q.q) return;
+
       window.speechSynthesis.getVoices();
       const arVoice = findArabicVoice();
       if (!arVoice) {
         if (openModalIfMissing) openVoiceSetupModal();
         return;
       }
+
       closeVoiceSetupModal();
       window.speechSynthesis.cancel();
-      const cleanQuestionText = String(q.q)
-        .replace(/ﷺ/g, "صلى الله عليه وسلم")
-        .replace(/[«»"()]/g, " ")
-        .trim();
-      const utter = new SpeechSynthesisUtterance(cleanQuestionText);
+
+      const renderedChoiceTiles = Array.from(document.querySelectorAll("#optionsContainer .choice-tile"));
+      const choicesTexts = renderedChoiceTiles.length
+        ? renderedChoiceTiles.map(tile => {
+            const firstSpan = tile.querySelector("span");
+            return cleanSpeechText(firstSpan ? firstSpan.textContent : tile.textContent);
+          }).filter(Boolean)
+        : (Array.isArray(q.options) ? q.options.map(cleanSpeechText).filter(Boolean) : []);
+
+      const speechParts = [cleanSpeechText(q.q)];
+      choicesTexts.forEach((choiceText, idx) => {
+        speechParts.push(`${formatChoiceOrdinalPrompt(idx)} ${choiceText}.`);
+      });
+
+      const fullSpeechText = speechParts.join(" ... ");
+      const utter = new SpeechSynthesisUtterance(fullSpeechText);
       utter.voice = arVoice;
       utter.lang = arVoice.lang || "ar-SA";
-      utter.rate = 0.96;
+      utter.rate = 0.95;
       utter.pitch = 1.0;
       utter.onstart = () => setSpeakBtnState(true);
       utter.onend = () => setSpeakBtnState(false);
