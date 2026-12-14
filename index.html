@@ -1879,10 +1879,10 @@
       );
     }
 
-    function formatChoiceAnswerPrompt(index) {
+    function formatChoiceQuestionPrompt(index) {
       const numbers = ["واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة"];
       const numLabel = numbers[index] || `${index + 1}`;
-      return `هل هذا هو الجواب؟ ${numLabel}،`;
+      return `هل هو ${numLabel}؟`;
     }
 
     function cleanSpeechText(rawText) {
@@ -1923,9 +1923,9 @@
           }).filter(Boolean)
         : (Array.isArray(q.options) ? q.options.map(cleanSpeechText).filter(Boolean) : []);
 
-      const speechParts = [cleanSpeechText(q.q)];
+      const speechParts = [cleanSpeechText(q.q), "ما هو الجواب الصحيح؟"];
       choicesTexts.forEach((choiceText, idx) => {
-        speechParts.push(`${formatChoiceAnswerPrompt(idx)} ${choiceText}.`);
+        speechParts.push(`${formatChoiceQuestionPrompt(idx)} ${choiceText}.`);
       });
 
       const fullSpeechText = speechParts.join(" ... ");
@@ -1939,7 +1939,6 @@
       utter.onerror = () => setSpeakBtnState(false);
       window.speechSynthesis.speak(utter);
     }
-	
 
     if ("speechSynthesis" in window) {
       window.speechSynthesis.getVoices();
