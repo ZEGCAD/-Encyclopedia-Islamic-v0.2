@@ -1880,9 +1880,9 @@
     }
 
     function formatChoiceOrdinalPrompt(index) {
-      const ordinals = ["واحد", "اثنان", "ثالثاً", "رابعاً", "خامساً"];
-      const label = ordinals[index] || `رقم ${index + 1}`;
-      return `${label}، واش هادي؟`;
+      const ordinals = ["أولاً", "ثانياً", "ثالثاً", "رابعاً", "خامساً"];
+      const label = ordinals[index] || `الخيار رقم ${index + 1}`;
+      return `${label}، هل هذا هو الجواب؟`;
     }
 
     function cleanSpeechText(rawText) {
